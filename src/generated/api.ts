@@ -562,6 +562,8 @@ export const CheckoutOrderDtoMethod = {
 
 export interface CheckoutOrderDto {
   method: CheckoutOrderDtoMethod;
+  /** WhatsApp com DDD para receber os ingressos (opcional) */
+  phone?: string;
 }
 
 export type ConfirmedOrderResponseStatus = typeof ConfirmedOrderResponseStatus[keyof typeof ConfirmedOrderResponseStatus];
@@ -1014,6 +1016,28 @@ export interface AttendeeSearchResponse {
   pageSize: number;
 }
 
+export interface PortariaManifestTicket {
+  ticketId: string;
+  /** sha256 hex do qrToken */
+  qrTokenHash: string;
+  shortCode: string;
+  sectorName: string;
+  /** @nullable */
+  batchName: string | null;
+  sectorColor: string;
+  holderFirstName: string;
+  /** VALID | USED | outros TicketStatus */
+  status: string;
+  /** @nullable */
+  usedAt: string | null;
+}
+
+export interface PortariaManifestResponse {
+  eventId: string;
+  generatedAt: string;
+  tickets: PortariaManifestTicket[];
+}
+
 export interface SellByEmailDto {
   email: string;
   /** Sector id within this event */
@@ -1069,6 +1093,28 @@ export interface ValidateTicketSuccessTicket {
 export interface ValidateTicketResponse {
   ok: boolean;
   ticket?: ValidateTicketSuccessTicket;
+}
+
+export interface BatchValidationItemDto {
+  ticketId: string;
+  /** ISO timestamp do momento do scan no device */
+  validatedAt: string;
+}
+
+export interface ValidateTicketsBatchDto {
+  eventId: string;
+  items: BatchValidationItemDto[];
+}
+
+export interface BatchValidationResultItem {
+  ticketId: string;
+  ok: boolean;
+  reason?: string;
+  usedAt?: string;
+}
+
+export interface ValidateTicketsBatchResponse {
+  results: BatchValidationResultItem[];
 }
 
 export interface ConfirmManualPaymentDto {
@@ -1272,6 +1318,11 @@ export interface AdminEventActionResult {
 export interface FeatureEventDto {
   /** true destaca na home, false remove o destaque */
   featured: boolean;
+}
+
+export interface GoogleWalletSaveResponse {
+  /** URL "Save to Google Wallet" */
+  saveUrl: string;
 }
 
 export type EventsControllerListParams = {
@@ -4631,6 +4682,119 @@ export function useProducerControllerSearchAttendees<TData = Awaited<ReturnType<
 
 
 /**
+ * @summary Ticket manifest for offline gate validation — sha256 hashes, never raw QR tokens
+ */
+export type producerControllerPortariaManifestResponse200 = {
+  data: PortariaManifestResponse
+  status: 200
+}
+
+export type producerControllerPortariaManifestResponseSuccess = (producerControllerPortariaManifestResponse200) & {
+  headers: Headers;
+};
+;
+
+export type producerControllerPortariaManifestResponse = (producerControllerPortariaManifestResponseSuccess)
+
+export const getProducerControllerPortariaManifestUrl = (slug: string,) => {
+
+
+
+
+  return `/api/v1/producer/events/${slug}/portaria-manifest`
+}
+
+export const producerControllerPortariaManifest = async (slug: string, options?: RequestInit): Promise<producerControllerPortariaManifestResponse> => {
+
+  return customInstance<producerControllerPortariaManifestResponse>(getProducerControllerPortariaManifestUrl(slug),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getProducerControllerPortariaManifestQueryKey = (slug: string,) => {
+    return [
+    `/api/v1/producer/events/${slug}/portaria-manifest`
+    ] as const;
+    }
+
+
+export const getProducerControllerPortariaManifestQueryOptions = <TData = Awaited<ReturnType<typeof producerControllerPortariaManifest>>, TError = unknown>(slug: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof producerControllerPortariaManifest>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getProducerControllerPortariaManifestQueryKey(slug);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof producerControllerPortariaManifest>>> = ({ signal }) => producerControllerPortariaManifest(slug, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: !!(slug), ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof producerControllerPortariaManifest>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type ProducerControllerPortariaManifestQueryResult = NonNullable<Awaited<ReturnType<typeof producerControllerPortariaManifest>>>
+export type ProducerControllerPortariaManifestQueryError = unknown
+
+
+export function useProducerControllerPortariaManifest<TData = Awaited<ReturnType<typeof producerControllerPortariaManifest>>, TError = unknown>(
+ slug: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof producerControllerPortariaManifest>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof producerControllerPortariaManifest>>,
+          TError,
+          Awaited<ReturnType<typeof producerControllerPortariaManifest>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useProducerControllerPortariaManifest<TData = Awaited<ReturnType<typeof producerControllerPortariaManifest>>, TError = unknown>(
+ slug: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof producerControllerPortariaManifest>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof producerControllerPortariaManifest>>,
+          TError,
+          Awaited<ReturnType<typeof producerControllerPortariaManifest>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useProducerControllerPortariaManifest<TData = Awaited<ReturnType<typeof producerControllerPortariaManifest>>, TError = unknown>(
+ slug: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof producerControllerPortariaManifest>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary Ticket manifest for offline gate validation — sha256 hashes, never raw QR tokens
+ */
+
+export function useProducerControllerPortariaManifest<TData = Awaited<ReturnType<typeof producerControllerPortariaManifest>>, TError = unknown>(
+ slug: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof producerControllerPortariaManifest>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getProducerControllerPortariaManifestQueryOptions(slug,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+
+
+
+
+
+
+/**
  * @summary Sell tickets directly by email — creates ghost user if needed, emits tickets, sends email with QR + claim link.
  */
 export type producerControllerSellResponse201 = {
@@ -4795,6 +4959,89 @@ export const useProducerControllerValidateTicket = <TError = unknown,
         TContext
       > => {
       return useMutation(getProducerControllerValidateTicketMutationOptions(options), queryClient);
+    }
+
+/**
+ * @summary Sync offline gate validations — marks each VALID ticket as USED, reports conflicts per item
+ */
+export type producerControllerValidateTicketsBatchResponse200 = {
+  data: ValidateTicketsBatchResponse
+  status: 200
+}
+
+export type producerControllerValidateTicketsBatchResponseSuccess = (producerControllerValidateTicketsBatchResponse200) & {
+  headers: Headers;
+};
+;
+
+export type producerControllerValidateTicketsBatchResponse = (producerControllerValidateTicketsBatchResponseSuccess)
+
+export const getProducerControllerValidateTicketsBatchUrl = () => {
+
+
+
+
+  return `/api/v1/producer/tickets/validate-batch`
+}
+
+export const producerControllerValidateTicketsBatch = async (validateTicketsBatchDto: ValidateTicketsBatchDto, options?: RequestInit): Promise<producerControllerValidateTicketsBatchResponse> => {
+
+  return customInstance<producerControllerValidateTicketsBatchResponse>(getProducerControllerValidateTicketsBatchUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(
+      validateTicketsBatchDto,)
+  }
+);}
+
+
+
+
+export const getProducerControllerValidateTicketsBatchMutationOptions = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof producerControllerValidateTicketsBatch>>, TError,{data: ValidateTicketsBatchDto}, TContext>, request?: SecondParameter<typeof customInstance>}
+): UseMutationOptions<Awaited<ReturnType<typeof producerControllerValidateTicketsBatch>>, TError,{data: ValidateTicketsBatchDto}, TContext> => {
+
+const mutationKey = ['producerControllerValidateTicketsBatch'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof producerControllerValidateTicketsBatch>>, {data: ValidateTicketsBatchDto}> = (props) => {
+          const {data} = props ?? {};
+
+          return  producerControllerValidateTicketsBatch(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type ProducerControllerValidateTicketsBatchMutationResult = NonNullable<Awaited<ReturnType<typeof producerControllerValidateTicketsBatch>>>
+    export type ProducerControllerValidateTicketsBatchMutationBody = ValidateTicketsBatchDto
+    export type ProducerControllerValidateTicketsBatchMutationError = unknown
+
+    /**
+ * @summary Sync offline gate validations — marks each VALID ticket as USED, reports conflicts per item
+ */
+export const useProducerControllerValidateTicketsBatch = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof producerControllerValidateTicketsBatch>>, TError,{data: ValidateTicketsBatchDto}, TContext>, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof producerControllerValidateTicketsBatch>>,
+        TError,
+        {data: ValidateTicketsBatchDto},
+        TContext
+      > => {
+      return useMutation(getProducerControllerValidateTicketsBatchMutationOptions(options), queryClient);
     }
 
 /**
@@ -6234,3 +6481,223 @@ export const useAdminControllerFeatureEvent = <TError = unknown,
       > => {
       return useMutation(getAdminControllerFeatureEventMutationOptions(options), queryClient);
     }
+
+/**
+ * @summary Save-to-Google-Wallet URL for an owned ticket
+ */
+export type walletControllerGoogleSaveUrlResponse200 = {
+  data: GoogleWalletSaveResponse
+  status: 200
+}
+
+export type walletControllerGoogleSaveUrlResponseSuccess = (walletControllerGoogleSaveUrlResponse200) & {
+  headers: Headers;
+};
+;
+
+export type walletControllerGoogleSaveUrlResponse = (walletControllerGoogleSaveUrlResponseSuccess)
+
+export const getWalletControllerGoogleSaveUrlUrl = (id: string,) => {
+
+
+
+
+  return `/api/v1/me/tickets/${id}/wallet/google`
+}
+
+export const walletControllerGoogleSaveUrl = async (id: string, options?: RequestInit): Promise<walletControllerGoogleSaveUrlResponse> => {
+
+  return customInstance<walletControllerGoogleSaveUrlResponse>(getWalletControllerGoogleSaveUrlUrl(id),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getWalletControllerGoogleSaveUrlQueryKey = (id: string,) => {
+    return [
+    `/api/v1/me/tickets/${id}/wallet/google`
+    ] as const;
+    }
+
+
+export const getWalletControllerGoogleSaveUrlQueryOptions = <TData = Awaited<ReturnType<typeof walletControllerGoogleSaveUrl>>, TError = unknown>(id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof walletControllerGoogleSaveUrl>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getWalletControllerGoogleSaveUrlQueryKey(id);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof walletControllerGoogleSaveUrl>>> = ({ signal }) => walletControllerGoogleSaveUrl(id, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: !!(id), ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof walletControllerGoogleSaveUrl>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type WalletControllerGoogleSaveUrlQueryResult = NonNullable<Awaited<ReturnType<typeof walletControllerGoogleSaveUrl>>>
+export type WalletControllerGoogleSaveUrlQueryError = unknown
+
+
+export function useWalletControllerGoogleSaveUrl<TData = Awaited<ReturnType<typeof walletControllerGoogleSaveUrl>>, TError = unknown>(
+ id: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof walletControllerGoogleSaveUrl>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof walletControllerGoogleSaveUrl>>,
+          TError,
+          Awaited<ReturnType<typeof walletControllerGoogleSaveUrl>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useWalletControllerGoogleSaveUrl<TData = Awaited<ReturnType<typeof walletControllerGoogleSaveUrl>>, TError = unknown>(
+ id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof walletControllerGoogleSaveUrl>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof walletControllerGoogleSaveUrl>>,
+          TError,
+          Awaited<ReturnType<typeof walletControllerGoogleSaveUrl>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useWalletControllerGoogleSaveUrl<TData = Awaited<ReturnType<typeof walletControllerGoogleSaveUrl>>, TError = unknown>(
+ id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof walletControllerGoogleSaveUrl>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary Save-to-Google-Wallet URL for an owned ticket
+ */
+
+export function useWalletControllerGoogleSaveUrl<TData = Awaited<ReturnType<typeof walletControllerGoogleSaveUrl>>, TError = unknown>(
+ id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof walletControllerGoogleSaveUrl>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getWalletControllerGoogleSaveUrlQueryOptions(id,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+
+
+
+
+
+
+/**
+ * @summary Apple Wallet .pkpass for an owned ticket
+ */
+export type walletControllerApplePassResponse200 = {
+  data: void
+  status: 200
+}
+
+export type walletControllerApplePassResponseSuccess = (walletControllerApplePassResponse200) & {
+  headers: Headers;
+};
+;
+
+export type walletControllerApplePassResponse = (walletControllerApplePassResponseSuccess)
+
+export const getWalletControllerApplePassUrl = (id: string,) => {
+
+
+
+
+  return `/api/v1/me/tickets/${id}/wallet/apple`
+}
+
+export const walletControllerApplePass = async (id: string, options?: RequestInit): Promise<walletControllerApplePassResponse> => {
+
+  return customInstance<walletControllerApplePassResponse>(getWalletControllerApplePassUrl(id),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getWalletControllerApplePassQueryKey = (id: string,) => {
+    return [
+    `/api/v1/me/tickets/${id}/wallet/apple`
+    ] as const;
+    }
+
+
+export const getWalletControllerApplePassQueryOptions = <TData = Awaited<ReturnType<typeof walletControllerApplePass>>, TError = unknown>(id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof walletControllerApplePass>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getWalletControllerApplePassQueryKey(id);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof walletControllerApplePass>>> = ({ signal }) => walletControllerApplePass(id, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: !!(id), ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof walletControllerApplePass>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type WalletControllerApplePassQueryResult = NonNullable<Awaited<ReturnType<typeof walletControllerApplePass>>>
+export type WalletControllerApplePassQueryError = unknown
+
+
+export function useWalletControllerApplePass<TData = Awaited<ReturnType<typeof walletControllerApplePass>>, TError = unknown>(
+ id: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof walletControllerApplePass>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof walletControllerApplePass>>,
+          TError,
+          Awaited<ReturnType<typeof walletControllerApplePass>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useWalletControllerApplePass<TData = Awaited<ReturnType<typeof walletControllerApplePass>>, TError = unknown>(
+ id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof walletControllerApplePass>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof walletControllerApplePass>>,
+          TError,
+          Awaited<ReturnType<typeof walletControllerApplePass>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useWalletControllerApplePass<TData = Awaited<ReturnType<typeof walletControllerApplePass>>, TError = unknown>(
+ id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof walletControllerApplePass>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary Apple Wallet .pkpass for an owned ticket
+ */
+
+export function useWalletControllerApplePass<TData = Awaited<ReturnType<typeof walletControllerApplePass>>, TError = unknown>(
+ id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof walletControllerApplePass>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getWalletControllerApplePassQueryOptions(id,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
