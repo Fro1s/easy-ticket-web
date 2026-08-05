@@ -328,7 +328,7 @@ function CheckoutContent() {
                     ))}
                   </section>
                 )}
-                <div className="space-y-1 mt-6">
+                {/* <div className="space-y-1 mt-6">
                   <label
                     htmlFor="wa-phone"
                     className="font-mono text-[11px] uppercase tracking-widest text-muted-foreground"
@@ -347,7 +347,7 @@ function CheckoutContent() {
                   <p className="text-xs text-muted-foreground">
                     Receba seus ingressos também no WhatsApp assim que o pagamento confirmar.
                   </p>
-                </div>
+                </div> */}
                 <Button
                   variant="accent"
                   size="lg"
