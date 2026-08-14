@@ -227,6 +227,8 @@ export interface EventDetail {
   sectors: SectorResponse[];
   /** Per-event platform fee rate (0..1). 0 means no fee. */
   platformFeeRate: number;
+  /** Quando true, as contagens de estoque desta resposta estão mascaradas: indicam apenas se a oferta está disponível ou esgotada, nunca quanto resta. */
+  hideRemainingTickets: boolean;
 }
 
 export interface SectorAvailability {
@@ -242,6 +244,8 @@ export interface AvailabilityResponse {
   eventId: string;
   sectors: SectorAvailability[];
   fetchedAt: string;
+  /** Quando true, as contagens desta resposta estão mascaradas: indicam apenas disponível ou esgotado, nunca quanto resta. */
+  hideRemainingTickets: boolean;
 }
 
 export interface MeProfile {
@@ -882,6 +886,7 @@ export interface ProducerEventDetail {
   pixHolderName: string | null;
   sectors: ProducerEventSectorSummary[];
   cardEnabled: boolean;
+  hideRemainingTickets: boolean;
 }
 
 export type UpdateEventDtoCategory = typeof UpdateEventDtoCategory[keyof typeof UpdateEventDtoCategory];
@@ -930,6 +935,8 @@ export interface UpdateEventDto {
   pixHolderName?: string;
   platformFeeRate?: number;
   cardEnabled?: boolean;
+  /** Esconde do público a quantidade de ingressos restantes. O painel do produtor continua mostrando os números reais. */
+  hideRemainingTickets?: boolean;
 }
 
 export type ProducerOrderItemStatus = typeof ProducerOrderItemStatus[keyof typeof ProducerOrderItemStatus];
@@ -6696,6 +6703,239 @@ export function useWalletControllerApplePass<TData = Awaited<ReturnType<typeof w
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
   const queryOptions = getWalletControllerApplePassQueryOptions(id,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+
+
+
+
+
+
+/**
+ * @summary Liveness — process is up. Does not touch the DB.
+ */
+export type healthControllerLiveResponse200 = {
+  data: void
+  status: 200
+}
+
+export type healthControllerLiveResponseSuccess = (healthControllerLiveResponse200) & {
+  headers: Headers;
+};
+;
+
+export type healthControllerLiveResponse = (healthControllerLiveResponseSuccess)
+
+export const getHealthControllerLiveUrl = () => {
+
+
+
+
+  return `/health`
+}
+
+export const healthControllerLive = async ( options?: RequestInit): Promise<healthControllerLiveResponse> => {
+
+  return customInstance<healthControllerLiveResponse>(getHealthControllerLiveUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getHealthControllerLiveQueryKey = () => {
+    return [
+    `/health`
+    ] as const;
+    }
+
+
+export const getHealthControllerLiveQueryOptions = <TData = Awaited<ReturnType<typeof healthControllerLive>>, TError = unknown>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof healthControllerLive>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getHealthControllerLiveQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof healthControllerLive>>> = ({ signal }) => healthControllerLive({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof healthControllerLive>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type HealthControllerLiveQueryResult = NonNullable<Awaited<ReturnType<typeof healthControllerLive>>>
+export type HealthControllerLiveQueryError = unknown
+
+
+export function useHealthControllerLive<TData = Awaited<ReturnType<typeof healthControllerLive>>, TError = unknown>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof healthControllerLive>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof healthControllerLive>>,
+          TError,
+          Awaited<ReturnType<typeof healthControllerLive>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useHealthControllerLive<TData = Awaited<ReturnType<typeof healthControllerLive>>, TError = unknown>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof healthControllerLive>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof healthControllerLive>>,
+          TError,
+          Awaited<ReturnType<typeof healthControllerLive>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useHealthControllerLive<TData = Awaited<ReturnType<typeof healthControllerLive>>, TError = unknown>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof healthControllerLive>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary Liveness — process is up. Does not touch the DB.
+ */
+
+export function useHealthControllerLive<TData = Awaited<ReturnType<typeof healthControllerLive>>, TError = unknown>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof healthControllerLive>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getHealthControllerLiveQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+
+
+
+
+
+
+/**
+ * @summary Readiness — verifies the database answers. Wakes a suspended Neon compute.
+ */
+export type healthControllerReadyResponse200 = {
+  data: void
+  status: 200
+}
+
+export type healthControllerReadyResponse503 = {
+  data: void
+  status: 503
+}
+
+export type healthControllerReadyResponseSuccess = (healthControllerReadyResponse200) & {
+  headers: Headers;
+};
+export type healthControllerReadyResponseError = (healthControllerReadyResponse503) & {
+  headers: Headers;
+};
+
+export type healthControllerReadyResponse = (healthControllerReadyResponseSuccess | healthControllerReadyResponseError)
+
+export const getHealthControllerReadyUrl = () => {
+
+
+
+
+  return `/health/db`
+}
+
+export const healthControllerReady = async ( options?: RequestInit): Promise<healthControllerReadyResponse> => {
+
+  return customInstance<healthControllerReadyResponse>(getHealthControllerReadyUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getHealthControllerReadyQueryKey = () => {
+    return [
+    `/health/db`
+    ] as const;
+    }
+
+
+export const getHealthControllerReadyQueryOptions = <TData = Awaited<ReturnType<typeof healthControllerReady>>, TError = void>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof healthControllerReady>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getHealthControllerReadyQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof healthControllerReady>>> = ({ signal }) => healthControllerReady({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof healthControllerReady>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type HealthControllerReadyQueryResult = NonNullable<Awaited<ReturnType<typeof healthControllerReady>>>
+export type HealthControllerReadyQueryError = void
+
+
+export function useHealthControllerReady<TData = Awaited<ReturnType<typeof healthControllerReady>>, TError = void>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof healthControllerReady>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof healthControllerReady>>,
+          TError,
+          Awaited<ReturnType<typeof healthControllerReady>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useHealthControllerReady<TData = Awaited<ReturnType<typeof healthControllerReady>>, TError = void>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof healthControllerReady>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof healthControllerReady>>,
+          TError,
+          Awaited<ReturnType<typeof healthControllerReady>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useHealthControllerReady<TData = Awaited<ReturnType<typeof healthControllerReady>>, TError = void>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof healthControllerReady>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary Readiness — verifies the database answers. Wakes a suspended Neon compute.
+ */
+
+export function useHealthControllerReady<TData = Awaited<ReturnType<typeof healthControllerReady>>, TError = void>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof healthControllerReady>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getHealthControllerReadyQueryOptions(options)
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 

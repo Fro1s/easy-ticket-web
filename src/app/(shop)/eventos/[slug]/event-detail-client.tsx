@@ -89,6 +89,11 @@ export default function EventDetailClient({ slug }: { slug: string }) {
     );
   }
 
+  // Produtor pediu para não expor o estoque: a API já devolve as contagens
+  // mascaradas (só disponível/esgotado), então aqui é só trocar os rótulos que
+  // mostrariam números.
+  const hideRemaining = event.hideRemainingTickets ?? false;
+
   const selected = event.sectors.find((s) => s.id === sectorId) ?? event.sectors[0];
 
   const selectedCombo =
@@ -255,7 +260,11 @@ export default function EventDetailClient({ slug }: { slug: string }) {
                           )}
                         </div>
                         <div className="text-[11px] text-ink-muted font-mono mt-0.5">
-                          {soldOut ? 'ESGOTADO' : `${avail.toLocaleString('pt-BR')} disponíveis`}
+                          {soldOut
+                            ? 'ESGOTADO'
+                            : hideRemaining
+                              ? 'Disponível'
+                              : `${avail.toLocaleString('pt-BR')} disponíveis`}
                         </div>
                       </div>
                       <div className="text-right">
@@ -385,7 +394,7 @@ export default function EventDetailClient({ slug }: { slug: string }) {
                   </button>
                 </div>
               </div>
-              {liveStock > 0 && liveStock <= 10 ? (
+              {!hideRemaining && liveStock > 0 && liveStock <= 10 ? (
                 <div className="text-[11px] text-accent-2 font-mono mt-2 tracking-[0.5px]">
                   Restam apenas {liveStock} nesse setor
                 </div>

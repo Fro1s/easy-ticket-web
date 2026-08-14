@@ -56,6 +56,7 @@ import { toast } from 'sonner';
 import { posterStyle } from '@/lib/poster';
 import { ticketLabel } from '@/lib/sector-label';
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
+import { EventSettingsPanel } from './event-settings-panel';
 
 const FILTERS = [
   'TODOS',
@@ -777,6 +778,14 @@ export default function EventoDetailPage() {
                     >
                       Buscar / Validar
                     </TabsTrigger>
+                    {user.role !== 'STAFF' && (
+                      <TabsTrigger
+                        value="configuracoes"
+                        className="flex-none rounded-[7px] px-5 py-2.5 text-[15px] font-semibold text-ink-muted data-active:bg-accent data-active:text-accent-foreground data-active:shadow-sm"
+                      >
+                        Configurações
+                      </TabsTrigger>
+                    )}
                   </TabsList>
 
                   <TabsContent value="lotes">
@@ -1050,6 +1059,17 @@ export default function EventoDetailPage() {
                         )}
                       </div>
                     </section>
+                  </TabsContent>
+
+                  <TabsContent value="configuracoes">
+                    {user.role !== 'STAFF' && (
+                      <EventSettingsPanel
+                        event={detail}
+                        onChanged={() => {
+                          ev.refetch();
+                        }}
+                      />
+                    )}
                   </TabsContent>
                 </Tabs>
 
