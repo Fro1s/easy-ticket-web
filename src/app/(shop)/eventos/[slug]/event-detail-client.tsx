@@ -168,13 +168,18 @@ export default function EventDetailClient({ slug }: { slug: string }) {
 
       {/* Breadcrumb */}
       <div className="max-w-[1440px] mx-auto px-6 md:px-16 pt-6 pb-2 text-[13px] text-ink-muted flex items-center gap-2">
-        <Link href="/eventos" className="hover:text-foreground flex items-center gap-1.5 transition-colors">
+        <Link
+          href="/eventos"
+          className="hover:text-foreground flex shrink-0 items-center gap-1.5 transition-colors"
+        >
           <ChevIcon className="w-3 h-3 rotate-180" /> Voltar
         </Link>
-        <span className="text-ink-dim mx-1">/</span>
-        <span>{CATEGORY_LABEL[event.category] ?? event.category}</span>
-        <span className="text-ink-dim mx-1">/</span>
-        <span className="text-foreground truncate">{event.artist}</span>
+        <span className="text-ink-dim mx-1 shrink-0">/</span>
+        <span className="shrink-0">{CATEGORY_LABEL[event.category] ?? event.category}</span>
+        <span className="text-ink-dim mx-1 shrink-0">/</span>
+        {/* min-w-0 no elemento que trunca: com nowrap o min-content do flex item
+            é o texto inteiro, então sem isso ele empurra a linha e vaza. */}
+        <span className="text-foreground truncate min-w-0">{event.artist}</span>
       </div>
 
       {/* POSTER HERO */}
@@ -215,7 +220,7 @@ export default function EventDetailClient({ slug }: { slug: string }) {
           </div>
 
           <div className="bg-card border border-border rounded-[20px] p-6 md:p-7 mb-6">
-            <div className="flex items-center justify-between mb-5 gap-3">
+            <div className="flex flex-col items-start gap-1 sm:flex-row sm:items-center sm:justify-between mb-5 sm:gap-3">
               <h3 className="font-display text-[22px] font-bold tracking-[-0.4px]">
                 Escolha seu setor
               </h3>
@@ -239,7 +244,7 @@ export default function EventDetailClient({ slug }: { slug: string }) {
                       onClick={() => { if (!soldOut) { setSectorId(sector.id); setSelectedComboId(null); } }}
                       disabled={soldOut}
                       className={cn(
-                        'flex items-center gap-3.5 px-4 py-3.5 rounded-xl border text-left transition-colors',
+                        'flex items-center gap-2.5 sm:gap-3.5 px-3 sm:px-4 py-3.5 rounded-xl border text-left transition-colors',
                         isSelected
                           ? 'border-accent bg-accent/[0.08]'
                           : 'border-border bg-transparent hover:border-foreground',
@@ -251,10 +256,12 @@ export default function EventDetailClient({ slug }: { slug: string }) {
                         style={{ backgroundColor: sector.colorHex }}
                       />
                       <div className="flex-1 min-w-0">
-                        <div className="text-[15px] font-semibold truncate flex items-center gap-2">
-                          {displaySectorLabel(sector)}
+                        {/* `truncate` no container flex não corta nada: o
+                            ellipsis precisa estar no próprio span de texto. */}
+                        <div className="text-[15px] font-semibold flex items-center gap-2 min-w-0">
+                          <span className="truncate min-w-0">{displaySectorLabel(sector)}</span>
                           {isCombo && (
-                            <span className="text-[10px] font-mono uppercase tracking-[1.5px] bg-accent/15 text-accent px-1.5 py-0.5 rounded-[3px]">
+                            <span className="shrink-0 text-[10px] font-mono uppercase tracking-[1.5px] bg-accent/15 text-accent px-1.5 py-0.5 rounded-[3px]">
                               Combo {tpu}x
                             </span>
                           )}
@@ -267,8 +274,8 @@ export default function EventDetailClient({ slug }: { slug: string }) {
                               : `${avail.toLocaleString('pt-BR')} disponíveis`}
                         </div>
                       </div>
-                      <div className="text-right">
-                        <div className="font-display text-[20px] font-bold tracking-[-0.4px]">
+                      <div className="text-right shrink-0">
+                        <div className="font-display text-[18px] sm:text-[20px] font-bold tracking-[-0.4px] tabular-nums">
                           {formatBRLFromCents(priceCents)}
                         </div>
                         {isCombo && (
@@ -287,7 +294,7 @@ export default function EventDetailClient({ slug }: { slug: string }) {
                       </div>
                     </button>
                     {isSelected && (sector.comboBatches?.length ?? 0) > 0 && (
-                      <div className="flex flex-col gap-2 pl-6 mt-1">
+                      <div className="flex flex-col gap-2 pl-3 sm:pl-6 mt-1">
                         {sector.comboBatches!.map((combo) => {
                           const comboSelected = selectedComboId === combo.id;
                           return (
@@ -303,9 +310,9 @@ export default function EventDetailClient({ slug }: { slug: string }) {
                               )}
                             >
                               <div className="flex-1 min-w-0">
-                                <div className="text-[14px] font-semibold truncate flex items-center gap-2">
-                                  {combo.name}
-                                  <span className="text-[10px] font-mono uppercase tracking-[1.5px] bg-accent/15 text-accent px-1.5 py-0.5 rounded-[3px]">
+                                <div className="text-[14px] font-semibold flex items-center gap-2 min-w-0">
+                                  <span className="truncate min-w-0">{combo.name}</span>
+                                  <span className="shrink-0 text-[10px] font-mono uppercase tracking-[1.5px] bg-accent/15 text-accent px-1.5 py-0.5 rounded-[3px]">
                                     Combo {combo.ticketsPerUnit}x
                                   </span>
                                 </div>
@@ -331,7 +338,10 @@ export default function EventDetailClient({ slug }: { slug: string }) {
             <h3 className="font-display text-[22px] font-bold tracking-[-0.4px] mb-3">
               Sobre o evento
             </h3>
-            <p className="text-[15px] text-ink-muted leading-[1.6] whitespace-pre-line">
+            {/* Descrição é texto livre do produtor e costuma trazer link de
+                Instagram/mapa — uma URL longa é um token sem espaço e estoura
+                a largura da página se não puder quebrar no meio. */}
+            <p className="text-[15px] text-ink-muted leading-[1.6] whitespace-pre-line wrap-anywhere">
               {event.description}
             </p>
           </div>
@@ -377,7 +387,7 @@ export default function EventDetailClient({ slug }: { slug: string }) {
                     type="button"
                     onClick={() => setQty((q) => Math.max(1, q - 1))}
                     disabled={safeQty <= 1}
-                    className="w-8 h-8 rounded-full border border-border text-foreground grid place-items-center hover:border-foreground disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+                    className="w-11 h-11 sm:w-8 sm:h-8 rounded-full border border-border text-foreground grid place-items-center hover:border-foreground disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
                   >
                     <MinusIcon className="w-3.5 h-3.5" />
                   </button>
@@ -388,7 +398,7 @@ export default function EventDetailClient({ slug }: { slug: string }) {
                     type="button"
                     onClick={() => setQty((q) => Math.min(maxQty, q + 1))}
                     disabled={safeQty >= maxQty}
-                    className="w-8 h-8 rounded-full bg-accent text-accent-foreground grid place-items-center disabled:opacity-40 disabled:cursor-not-allowed"
+                    className="w-11 h-11 sm:w-8 sm:h-8 rounded-full bg-accent text-accent-foreground grid place-items-center disabled:opacity-40 disabled:cursor-not-allowed"
                   >
                     <PlusIcon className="w-3.5 h-3.5" />
                   </button>
@@ -458,7 +468,42 @@ export default function EventDetailClient({ slug }: { slug: string }) {
         </aside>
       </section>
 
+      {/* Barra de compra fixa no mobile. O resumo do aside só vira coluna
+          lateral em lg; abaixo disso ele fica DEPOIS de toda a lista de setores
+          e do "Sobre o evento", então o total e o botão nascem abaixo da dobra.
+          O padding inferior soma a safe-area para não ficar sob a barra de
+          gestos do iPhone (depende do viewportFit: cover do root layout). */}
+      <div className="lg:hidden fixed bottom-0 inset-x-0 z-40 border-t border-border bg-card/95 backdrop-blur px-4 py-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))]">
+        <div className="flex items-center gap-3">
+          <div className="min-w-0 flex-1">
+            <div className="text-[11px] text-ink-muted font-mono tracking-[0.5px] uppercase">
+              Total{feeRate > 0 ? ' com taxa' : ''}
+            </div>
+            <div className="font-display text-[22px] font-extrabold tracking-[-0.6px] tabular-nums truncate">
+              {formatBRLFromCents(total * 100)}
+            </div>
+          </div>
+          <Button
+            variant="accent"
+            size="md"
+            onClick={goToCheckout}
+            disabled={liveStock <= 0 || createOrder.isPending}
+            className="shrink-0"
+          >
+            {liveStock <= 0
+              ? 'Esgotado'
+              : createOrder.isPending
+                ? 'Reservando…'
+                : 'Ir para pagamento →'}
+          </Button>
+        </div>
+      </div>
+
       <SiteFooter />
+
+      {/* Espaço morto no fim da página para a barra fixa não cobrir o rodapé
+          quando o usuário rola até o final. */}
+      <div className="h-24 lg:hidden" />
     </div>
   );
 }
@@ -496,7 +541,11 @@ function InfoCard({
         <span className="w-3 h-3 shrink-0 grid place-items-center">{icon}</span>
         {label}
       </div>
-      <div className="text-[15px] font-semibold truncate">{value}</div>
+      {/* Em 360px a célula tem ~137px: truncar cortava o nome da casa de show
+          já na primeira palavra. Duas linhas cabem melhor que reticências. */}
+      <div className="text-[15px] font-semibold leading-tight break-words line-clamp-2 sm:truncate">
+        {value}
+      </div>
     </div>
   );
 }

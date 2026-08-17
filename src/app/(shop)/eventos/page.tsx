@@ -160,27 +160,29 @@ function EventosBrowser() {
             onSubmit={handleSearchSubmit}
             className="flex flex-wrap gap-2 items-center"
           >
-            <div className="flex items-center gap-2 px-4 h-11 bg-input border border-border rounded-full flex-1 min-w-[220px] max-w-[420px]">
+            {/* text-base no mobile: campo abaixo de 16px faz o iOS dar zoom ao
+                focar, e a página fica ampliada com pan horizontal depois. */}
+            <div className="flex items-center gap-2 px-4 h-11 bg-input border border-border rounded-full flex-1 min-w-0 sm:min-w-[220px] max-w-full sm:max-w-[420px]">
               <SearchIcon className="w-4 h-4 text-ink-muted shrink-0" />
               <input
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder="Artista, evento ou palavra-chave"
-                className="bg-transparent outline-none text-sm text-foreground placeholder:text-ink-dim flex-1 min-w-0"
+                className="bg-transparent outline-none text-base sm:text-sm text-foreground placeholder:text-ink-dim flex-1 min-w-0"
               />
             </div>
-            <div className="flex items-center gap-2 px-4 h-11 bg-input border border-border rounded-full w-[200px]">
+            <div className="flex items-center gap-2 px-4 h-11 bg-input border border-border rounded-full w-full sm:w-[200px]">
               <PinIcon className="w-4 h-4 text-ink-muted shrink-0" />
               <input
                 value={city}
                 onChange={(e) => setCity(e.target.value)}
                 placeholder="Cidade"
-                className="bg-transparent outline-none text-sm text-foreground placeholder:text-ink-dim flex-1 min-w-0"
+                className="bg-transparent outline-none text-base sm:text-sm text-foreground placeholder:text-ink-dim flex-1 min-w-0"
               />
             </div>
             <button
               type="submit"
-              className="h-11 px-5 rounded-full bg-foreground text-background border border-foreground text-sm font-semibold uppercase tracking-wide hover:translate-y-[-1px] active:translate-y-0 transition-transform"
+              className="h-11 px-5 flex-1 sm:flex-none rounded-full bg-foreground text-background border border-foreground text-sm font-semibold uppercase tracking-wide hover:translate-y-[-1px] active:translate-y-0 transition-transform"
             >
               Buscar
             </button>

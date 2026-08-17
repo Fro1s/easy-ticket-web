@@ -264,7 +264,14 @@ function CheckoutContent() {
             <h2 className="font-display text-[20px] font-bold tracking-[-0.3px] mb-4">
               Forma de pagamento
             </h2>
-            <div className="grid grid-cols-2 gap-2.5">
+            {/* Com um método só (evento sem cartão), grid-cols-2 fixo deixava
+                metade da linha vazia e o botão desalinhado do resto do card. */}
+            <div
+              className={cn(
+                'grid gap-2.5',
+                methodsAvailable.length > 1 ? 'grid-cols-2' : 'grid-cols-1',
+              )}
+            >
               {methodsAvailable.map((m) => {
                 const active = method === m.id;
                 return (
@@ -408,8 +415,13 @@ function CheckoutContent() {
           </div>
         </div>
 
-        {/* RIGHT — summary */}
-        <aside>
+        {/* RIGHT — summary.
+            `order-first` no mobile: o total final soma a taxa de processamento
+            que só é calculada aqui (finalTotal). Com o aside depois da coluna
+            esquerda no DOM, no celular a pessoa tocava em "Pagar com Pix" sem
+            nunca ter visto o valor que ia pagar — o oposto da proposta do
+            produto, que é mostrar a taxa antes da compra. */}
+        <aside className="order-first lg:order-0">
           <div className="lg:sticky lg:top-6">
             <OrderSummaryCard order={order} finalTotal={finalTotal} processingFeeCents={processingFeeCents} processingFeeMethod={order.processingFeeMethod ?? (isAbacate ? method : null)} />
             <div className="flex gap-2 justify-center items-center mt-4 text-[11px] text-ink-muted font-mono">
@@ -434,21 +446,27 @@ function CheckoutNav({
     <>
       <SiteHeader />
       <div className="border-b border-border bg-background">
-        <div className="max-w-[1280px] mx-auto px-6 md:px-16 py-4 flex items-center gap-6 text-[12px] text-ink-muted font-mono overflow-x-auto">
-          <Step n={1} label="Ingressos" state={step === 'tickets' ? 'active' : 'done'} />
-          <Divider />
-          <Step
-            n={2}
-            label="Pagamento"
-            state={step === 'payment' ? 'active' : step === 'confirm' ? 'done' : 'idle'}
-          />
-          <Divider />
-          <Step n={3} label="Confirmação" state={step === 'confirm' ? 'active' : 'idle'} />
+        {/* O cronômetro fica FORA do scroller: dentro dele, com `ml-auto`, ele
+            nascia além da borda visível no celular e a pessoa não via que a
+            reserva expira. Os passos rolam; o prazo fica sempre à vista. */}
+        <div className="max-w-[1280px] mx-auto px-6 md:px-16 py-4 flex items-center gap-3 md:gap-6 text-[12px] text-ink-muted font-mono">
+          <div className="flex min-w-0 flex-1 items-center gap-3 md:gap-6 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+            <Step n={1} label="Ingressos" state={step === 'tickets' ? 'active' : 'done'} />
+            <Divider />
+            <Step
+              n={2}
+              label="Pagamento"
+              state={step === 'payment' ? 'active' : step === 'confirm' ? 'done' : 'idle'}
+            />
+            <Divider />
+            <Step n={3} label="Confirmação" state={step === 'confirm' ? 'active' : 'idle'} />
+          </div>
           {countdown ? (
-            <div className="ml-auto flex items-center gap-1.5 shrink-0">
+            <div className="flex items-center gap-1.5 shrink-0">
               <span className="w-1.5 h-1.5 rounded-full bg-accent animate-pulse" />
               <span>
-                Reserva em <span className="text-accent font-bold">{countdown}</span>
+                <span className="hidden sm:inline">Reserva em </span>
+                <span className="text-accent font-bold">{countdown}</span>
               </span>
             </div>
           ) : null}
@@ -533,7 +551,9 @@ function PixView({ copyPaste, amountCents }: { copyPaste: string; amountCents: n
             <button
               type="button"
               onClick={copy}
-              className="w-full px-3.5 py-2.5 bg-foreground text-background text-[11px] font-semibold uppercase tracking-wide border-t border-border"
+              // No celular o QR é inútil (não dá pra escanear a própria tela),
+              // então este botão é o único caminho de pagamento — merece alvo cheio.
+              className="w-full min-h-11 px-3.5 py-2.5 bg-foreground text-background text-[12px] sm:text-[11px] font-semibold uppercase tracking-wide border-t border-border"
             >
               {copied ? 'Copiado!' : 'Copiar código'}
             </button>
@@ -619,7 +639,7 @@ function OrderSummaryCard({
                 className="w-2 h-2 rounded-[2px] shrink-0"
                 style={{ backgroundColor: it.sectorColorHex }}
               />
-              <span className="truncate">
+              <span className="truncate min-w-0 flex-1">
                 {it.qty}× {ticketLabel(it.batchName, it.sectorName)}
               </span>
             </div>

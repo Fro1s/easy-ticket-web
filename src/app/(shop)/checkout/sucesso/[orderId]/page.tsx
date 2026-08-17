@@ -199,11 +199,13 @@ function SuccessContent({ name }: { name: string }) {
 
       {/* Savings + referral */}
       <div className="grid md:grid-cols-2 gap-5">
-        <div className="bg-accent text-accent-foreground rounded-[20px] p-7 relative overflow-hidden">
+        <div className="bg-accent text-accent-foreground rounded-[20px] p-6 sm:p-7 relative overflow-hidden">
           <div className="font-mono text-[11px] tracking-[1px] mb-3 uppercase">
             Você economizou
           </div>
-          <div className="font-display text-[52px] md:text-[64px] font-extrabold tracking-[-2.5px] leading-[0.9]">
+          {/* Em 360px sobram ~256px úteis e "R$ 1.234,56" a 52px mede mais que
+              isso: quebrava o "R$" numa linha e o número na outra. */}
+          <div className="font-display text-[38px] sm:text-[52px] md:text-[64px] font-extrabold tracking-[-2.5px] leading-[0.9]">
             {formatBRLFromCents(order.savingsCents)}
           </div>
           <div className="text-[13px] mt-2.5">
@@ -287,7 +289,7 @@ function TicketStub({
       </div>
 
       {/* body */}
-      <div className="flex-1 p-6 grid grid-cols-2 gap-5 items-center">
+      <div className="flex-1 p-5 sm:p-6 grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-5 items-center">
         <Meta label="Evento" value={title} />
         <Meta label="Local" value={venueName} sub={venueCity} />
         <Meta label="Portão" value={formatTime(doorsAt)} />
@@ -326,8 +328,10 @@ function Meta({
       <div className="font-mono text-[10px] text-ink-dim tracking-[0.8px] uppercase mb-1">
         {label}
       </div>
+      {/* Título de evento e nome de casa de show não cabem numa coluna de
+          ~122px: duas linhas informam, reticências não. */}
       <div
-        className={`text-[15px] font-semibold truncate ${mono ? 'font-mono tracking-[1px]' : ''}`}
+        className={`text-[15px] font-semibold leading-tight break-words line-clamp-2 sm:truncate ${mono ? 'font-mono tracking-[1px]' : ''}`}
       >
         {value}
       </div>
