@@ -1,4 +1,4 @@
-import type { Metadata } from 'next';
+import type { Metadata, Viewport } from 'next';
 import { ThemeProvider } from 'next-themes';
 import { Toaster } from 'sonner';
 import { Providers } from '@/components/providers';
@@ -24,6 +24,21 @@ export const metadata: Metadata = {
   },
   twitter: { card: 'summary_large_image', title: 'Easy Ticket', description: 'Menor taxa do Brasil.' },
   robots: { index: true, follow: true },
+};
+
+// Camada de viewport móvel. `viewportFit: cover` é pré-requisito para
+// env(safe-area-inset-*) resolver diferente de zero em iPhone com notch — sem
+// ele, qualquer barra fixa no rodapé fica embaixo da barra de gestos.
+// `themeColor` tira a faixa clara do navegador num app dark-first, e
+// `colorScheme` faz date picker nativo, autofill e scrollbar virem escuros.
+// Nada de maximumScale/userScalable: bloquear zoom é regressão de acessibilidade
+// — o zoom involuntário do iOS ao focar input é resolvido com font-size 16px.
+export const viewport: Viewport = {
+  width: 'device-width',
+  initialScale: 1,
+  viewportFit: 'cover',
+  themeColor: '#0A0A0F',
+  colorScheme: 'dark',
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

@@ -24,7 +24,7 @@ export function RequireAuth({ children, fallback }: RequireAuthProps) {
   if (!ready || !user) {
     return (
       fallback ?? (
-        <div className="min-h-[40vh] grid place-items-center text-ink-muted text-sm">
+        <div className="min-h-[40dvh] grid place-items-center text-ink-muted text-sm">
           Carregando…
         </div>
       )

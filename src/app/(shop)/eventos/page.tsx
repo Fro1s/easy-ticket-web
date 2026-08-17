@@ -31,7 +31,7 @@ export default function EventosPage() {
 
 function EventosFallback() {
   return (
-    <div className="min-h-screen">
+    <div className="min-h-dvh">
       <SiteHeader />
       <div className="max-w-[1440px] mx-auto px-6 md:px-16 py-16">
         <div className="h-12 w-48 bg-card border border-border rounded animate-pulse mb-6" />
@@ -103,7 +103,7 @@ function EventosBrowser() {
     urlCategory !== 'TODOS' || urlCity.length > 0 || urlQuery.length > 0;
 
   return (
-    <div className="relative min-h-screen overflow-hidden">
+    <div className="relative min-h-dvh overflow-hidden">
       <div
         aria-hidden
         className="absolute -top-[200px] left-1/2 -translate-x-1/2 w-[700px] h-[700px] rounded-full pointer-events-none blur-[60px]"

@@ -21,7 +21,7 @@ export function AuthShell({
   footerLinkHref,
 }: AuthShellProps) {
   return (
-    <div className="min-h-screen grid lg:grid-cols-[1.05fr_1fr]">
+    <div className="min-h-dvh grid lg:grid-cols-[1.05fr_1fr]">
       {/* LEFT — poster / brand side */}
       <aside className="relative overflow-hidden hidden lg:flex flex-col justify-between p-12 border-r border-border">
         {/* neon gradient glow */}

@@ -52,7 +52,7 @@ function MagicInner() {
   }, [token]);
 
   return (
-    <main className="min-h-screen bg-ink-deep flex items-center justify-center px-6 text-foreground">
+    <main className="min-h-dvh bg-ink-deep flex items-center justify-center px-6 text-foreground">
       <div className="max-w-md w-full text-center">
         <div className="flex justify-center mb-8">
           <BrandMark size="md" />

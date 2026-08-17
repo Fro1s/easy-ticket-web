@@ -39,7 +39,7 @@ export default function HomePage() {
   const grid = events.slice(1, 7);
 
   return (
-    <div className="relative min-h-screen overflow-hidden">
+    <div className="relative min-h-dvh overflow-hidden">
       {/* ambient glow */}
       <div
         aria-hidden

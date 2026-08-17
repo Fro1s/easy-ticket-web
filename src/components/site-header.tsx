@@ -4,6 +4,7 @@ import * as React from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { BrandMark } from '@/components/brand-mark';
+import { MobileNav } from '@/components/mobile-nav';
 import { Button } from '@/components/ui/button';
 import { useAuth } from '@/lib/auth';
 import { cn } from '@/lib/utils';
@@ -40,7 +41,17 @@ export function SiteHeader() {
 
   return (
     <nav className="relative z-10 flex items-center justify-between gap-3 border-b border-border px-4 sm:px-6 md:px-16 py-5">
-      <div className="flex items-center gap-6 md:gap-12 min-w-0">
+      <div className="flex items-center gap-3 sm:gap-6 md:gap-12 min-w-0">
+        <MobileNav links={NAV_LINKS}>
+          {!user && ready && (
+            <Link
+              href="/cadastro"
+              className="flex min-h-11 items-center rounded-[4px] px-4 text-[15px] font-medium text-accent transition-colors hover:bg-elevated/50"
+            >
+              Criar conta
+            </Link>
+          )}
+        </MobileNav>
         <BrandMark size="sm" />
         <div className="hidden md:flex gap-7 text-sm text-ink-muted">
           {NAV_LINKS.map((link) => (

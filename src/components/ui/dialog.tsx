@@ -53,19 +53,38 @@ function DialogContent({
       <DialogPrimitive.Popup
         data-slot="dialog-content"
         className={cn(
-          "fixed top-1/2 left-1/2 z-50 grid w-full max-w-[calc(100%-2rem)] -translate-x-1/2 -translate-y-1/2 gap-4 rounded-xl bg-popover p-4 text-sm text-popover-foreground ring-1 ring-foreground/10 duration-100 outline-none sm:max-w-sm data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95",
+          // Desktop (>=sm): geometria original — centrado, largura sm, cantos arredondados.
+          "fixed top-1/2 left-1/2 z-50 flex w-full max-w-[calc(100%-2rem)] -translate-x-1/2 -translate-y-1/2 flex-col rounded-xl bg-popover text-sm text-popover-foreground ring-1 ring-foreground/10 duration-100 outline-none sm:max-w-sm",
+          // Abaixo de sm vira bottom-sheet: ancorado no rodapé, largura total.
+          // É o único layout que sobrevive ao teclado móvel — um popup centrado
+          // com -translate-y-1/2 fica metade atrás do teclado quando um input
+          // recebe foco, que é o caso do dialog de venda por e-mail.
+          "max-sm:top-auto max-sm:bottom-0 max-sm:left-0 max-sm:max-w-full max-sm:translate-x-0 max-sm:translate-y-0 max-sm:rounded-b-none",
+          // Teto de altura + rolagem interna (no wrapper abaixo, para o botão de
+          // fechar não rolar junto). dvh, não vh: com a barra do navegador
+          // visível, 90vh já é maior que a área útil no celular.
+          "max-h-[90dvh]",
+          "data-open:animate-in data-open:fade-in-0 data-closed:animate-out data-closed:fade-out-0",
+          "sm:data-open:zoom-in-95 sm:data-closed:zoom-out-95",
+          "max-sm:data-open:slide-in-from-bottom max-sm:data-closed:slide-out-to-bottom",
           className
         )}
         {...props}
       >
-        {children}
+        {/* O padding vive aqui, não no popup: o DialogFooter usa -mx-4/-mb-4
+            para sangrar até a borda e precisa que o pai padded seja este. */}
+        <div className="grid min-h-0 gap-4 overflow-y-auto overscroll-contain p-4">
+          {children}
+        </div>
         {showCloseButton && (
           <DialogPrimitive.Close
             data-slot="dialog-close"
             render={
               <Button
+                // Absoluto em relação ao popup (que é fixed), não ao wrapper
+                // rolável — assim o X continua alcançável em dialog alto.
                 variant="ghost"
-                className="absolute top-2 right-2"
+                className="absolute top-2 right-2 z-10"
                 size="icon-sm"
               />
             }
@@ -103,6 +122,13 @@ function DialogFooter({
       data-slot="dialog-footer"
       className={cn(
         "-mx-4 -mb-4 flex flex-col-reverse gap-2 rounded-b-xl border-t bg-muted/50 p-4 sm:flex-row sm:justify-end",
+        // Fica colado no rodapé do dialog enquanto o miolo rola: sem isto, num
+        // form longo (combo de 3 portadores) o botão de enviar só aparece depois
+        // de rolar tudo — e com o teclado aberto, nem isso. Inerte quando o
+        // conteúdo cabe na tela.
+        "sticky bottom-0 z-10",
+        // No bottom-sheet o footer encosta na borda inferior do aparelho.
+        "max-sm:rounded-b-none max-sm:bg-popover max-sm:pb-[calc(1rem+env(safe-area-inset-bottom))]",
         className
       )}
       {...props}

@@ -68,7 +68,7 @@ const STEPS = [
 
 export default function ProdutoresPage() {
   return (
-    <div className="relative min-h-screen overflow-hidden">
+    <div className="relative min-h-dvh overflow-hidden">
       <div
         aria-hidden
         className="absolute -top-[160px] -right-[200px] w-[700px] h-[700px] rounded-full pointer-events-none blur-[80px]"

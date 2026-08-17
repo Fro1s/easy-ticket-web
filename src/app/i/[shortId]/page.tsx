@@ -31,7 +31,7 @@ export default function SharedTicketPage() {
     isAxiosError(query.error) && query.error.response?.status === 404;
 
   return (
-    <div className="min-h-screen flex flex-col">
+    <div className="min-h-dvh flex flex-col">
       <SiteHeader />
       <main className="flex-1">
         {query.isLoading ? (

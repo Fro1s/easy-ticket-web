@@ -229,7 +229,7 @@ export default function EditarEventoPage() {
         {(user) => (
           <>
             <ProducerHeader scope={user.role === 'ADMIN' ? 'admin' : 'producer'} />
-            <main className="min-h-screen bg-ink-deep px-6 md:px-8 py-10 text-foreground">
+            <main className="min-h-dvh bg-ink-deep px-6 md:px-8 py-10 text-foreground">
               <div className="mx-auto max-w-3xl text-center py-20">
                 <div className="font-mono text-[11px] tracking-[2px] uppercase text-ink-dim mb-3">
                   Edição não disponível
@@ -257,7 +257,7 @@ export default function EditarEventoPage() {
       {(user) => (
         <>
           <ProducerHeader scope={user.role === 'ADMIN' ? 'admin' : 'producer'} />
-          <main className="min-h-screen bg-ink-deep px-6 md:px-8 py-10 text-foreground">
+          <main className="min-h-dvh bg-ink-deep px-6 md:px-8 py-10 text-foreground">
             <div className="mx-auto max-w-3xl">
               <Link
                 href={`/painel-produtor/eventos/${slug}`}

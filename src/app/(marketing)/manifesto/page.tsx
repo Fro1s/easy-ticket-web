@@ -47,7 +47,7 @@ const NUMBERS = [
 
 export default function ManifestoPage() {
   return (
-    <div className="relative min-h-screen overflow-hidden">
+    <div className="relative min-h-dvh overflow-hidden">
       <div
         aria-hidden
         className="absolute -top-[200px] left-1/2 -translate-x-1/2 w-[800px] h-[800px] rounded-full pointer-events-none blur-[80px]"

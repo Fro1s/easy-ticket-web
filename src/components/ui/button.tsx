@@ -17,12 +17,15 @@ const buttonVariants = cva(
         ghost:
           'bg-transparent text-foreground border-[1.5px] border-border rounded-[4px] hover:bg-elevated',
       },
+      // Escala de toque: no celular os tamanhos compactos sobem para >=40px
+      // (mínimo confortável de dedo) e voltam ao valor de hoje a partir de sm,
+      // então o desktop não muda um pixel. `md` e `lg` já passam de 40px.
       size: {
-        sm: 'h-9 px-3.5 text-[13px]',
+        sm: 'h-10 sm:h-9 px-3.5 text-[13px]',
         md: 'h-12 px-5.5 text-[14px]',
         lg: 'h-[58px] px-7.5 text-[16px]',
-        icon: 'h-9 w-9 p-0',
-        'icon-sm': 'h-7 w-7 p-0',
+        icon: 'h-10 w-10 sm:h-9 sm:w-9 p-0',
+        'icon-sm': 'h-10 w-10 sm:h-7 sm:w-7 p-0',
       },
       full: { true: 'w-full' },
     },

@@ -27,7 +27,7 @@ const ORDER_STATUS_LABEL: Record<string, { label: string; tone: 'ok' | 'warn' | 
 
 export default function MinhaContaPage() {
   return (
-    <div className="min-h-screen">
+    <div className="min-h-dvh">
       <SiteHeader />
       <RequireAuth>{() => <ProfileContent />}</RequireAuth>
       <SiteFooter />

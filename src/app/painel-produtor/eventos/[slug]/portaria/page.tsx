@@ -599,7 +599,7 @@ export default function PortariaPage() {
     <RoleGate allow={['PRODUCER', 'ADMIN']}>
       {() => (
         <div
-          className="min-h-screen bg-background flex flex-col"
+          className="min-h-dvh bg-background flex flex-col"
           onClick={primeAudio}
         >
           <div className="flex items-center justify-between px-4 py-3 border-b border-border/40">

@@ -42,7 +42,7 @@ const METHODS: {
 
 export default function CheckoutPage() {
   return (
-    <div className="min-h-screen">
+    <div className="min-h-dvh">
       <RequireAuth>{() => <CheckoutContent />}</RequireAuth>
     </div>
   );

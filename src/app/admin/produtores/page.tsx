@@ -82,7 +82,7 @@ export default function AdminProdutoresPage() {
       {() => (
         <>
           <ProducerHeader scope="admin" />
-          <main className="min-h-screen bg-ink-deep px-6 md:px-8 py-10 text-foreground">
+          <main className="min-h-dvh bg-ink-deep px-6 md:px-8 py-10 text-foreground">
             <div className="mx-auto max-w-5xl">
               <div className="font-mono text-[11px] tracking-[2px] uppercase text-accent mb-3">
                 GESTÃO DE PRODUTORES

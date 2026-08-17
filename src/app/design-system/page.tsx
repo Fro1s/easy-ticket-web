@@ -48,7 +48,7 @@ const events = [
 
 export default function DesignSystemPage() {
   return (
-    <div className="min-h-screen p-12 max-w-6xl mx-auto">
+    <div className="min-h-dvh p-12 max-w-6xl mx-auto">
       <BrandMark size="md" className="mb-12" />
 
       <section className="mb-16">

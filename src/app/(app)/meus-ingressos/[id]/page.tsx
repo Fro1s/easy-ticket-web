@@ -29,7 +29,7 @@ import {
 
 export default function TicketDetailPage() {
   return (
-    <div className="min-h-screen">
+    <div className="min-h-dvh">
       <SiteHeader />
       <RequireAuth>{() => <TicketDetailContent />}</RequireAuth>
       <SiteFooter />

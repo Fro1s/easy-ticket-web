@@ -13,6 +13,7 @@ import {
   Users,
 } from 'lucide-react';
 import { BrandMark } from '@/components/brand-mark';
+import { MobileNav } from '@/components/mobile-nav';
 import { useAuth, clearSession } from '@/lib/auth';
 import { ROLE_PT } from '@/lib/i18n';
 import { cn } from '@/lib/utils';
@@ -67,13 +68,27 @@ export function ProducerHeader({ scope = 'producer' }: { scope?: 'producer' | 'a
 
   return (
     <nav className="relative z-10 border-b border-border bg-background">
-      <div className="flex items-center justify-between px-6 md:px-12 py-4">
-        <div className="flex items-center gap-10">
-          <Link href={scope === 'admin' ? '/admin' : '/painel-produtor'} className="flex items-center gap-3">
+      <div className="flex items-center justify-between px-4 sm:px-6 md:px-12 py-4 gap-3">
+        <div className="flex items-center gap-3 md:gap-10 min-w-0">
+          <MobileNav links={links}>
+            {/* Só existe no menu: no desktop este link vive na barra de cima. */}
+            <Link
+              href="/"
+              className="flex min-h-11 items-center gap-3 rounded-[4px] px-4 text-[15px] font-medium text-ink-muted transition-colors hover:bg-elevated/50 hover:text-foreground"
+            >
+              <ShoppingBag className="h-4 w-4 shrink-0" />
+              Loja
+            </Link>
+          </MobileNav>
+
+          <Link
+            href={scope === 'admin' ? '/admin' : '/painel-produtor'}
+            className="flex items-center gap-2 sm:gap-3 min-w-0"
+          >
             <BrandMark size="sm" />
             <span
               className={cn(
-                'font-mono text-[10px] tracking-[2px] uppercase px-2 py-1 rounded-[3px]',
+                'font-mono text-[10px] tracking-[2px] uppercase px-2 py-1 rounded-[3px] truncate',
                 scope === 'admin'
                   ? 'bg-accent/15 text-accent'
                   : 'bg-foreground/10 text-foreground',

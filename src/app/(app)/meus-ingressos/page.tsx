@@ -28,7 +28,7 @@ const STATUS_FILTERS: { key: StatusFilter; label: string }[] = [
 
 export default function MeusIngressosPage() {
   return (
-    <div className="min-h-screen">
+    <div className="min-h-dvh">
       <SiteHeader />
       <RequireAuth>{() => <TicketsContent />}</RequireAuth>
       <SiteFooter />

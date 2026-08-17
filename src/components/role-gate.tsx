@@ -23,7 +23,7 @@ export function RoleGate({ allow, children, redirectTo = '/' }: RoleGateProps) {
         if (!allow.includes(user.role)) {
           router.replace(redirectTo);
           return (
-            <div className="min-h-[40vh] grid place-items-center text-ink-muted text-sm">
+            <div className="min-h-[40dvh] grid place-items-center text-ink-muted text-sm">
               Redirecionando…
             </div>
           );

@@ -101,6 +101,22 @@
     @apply border-border outline-ring/50;
   }
 
+  html {
+    /* iOS infla o texto ao girar para paisagem sem isto. */
+    -webkit-text-size-adjust: 100%;
+  }
+
+  /* Controles nativos (date picker, autofill, scrollbar) seguem o tema escuro
+     do app. Casado com `colorScheme` do viewport export em app/layout.tsx. */
+  :root,
+  .dark {
+    color-scheme: dark;
+  }
+
+  .light {
+    color-scheme: light;
+  }
+
   body {
     @apply bg-background text-foreground font-body;
   }
@@ -108,5 +124,31 @@
   .light body {
     background-image: radial-gradient(rgba(26, 20, 16, 0.04) 1px, transparent 1px);
     background-size: 24px 24px;
+  }
+
+  /* Campos sem tamanho de fonte explícito ficam em 16px no celular: abaixo
+     disso o iOS dá zoom ao focar. Só vale até sm, o desktop segue igual. */
+  @media (width < 40rem) {
+    input:not([type='checkbox']):not([type='radio']),
+    textarea,
+    select {
+      font-size: 16px;
+    }
+  }
+}
+
+@layer utilities {
+  /* Alvo de toque mínimo para os chips/botões custom que não passam pelo
+     <Button> (filtros de pedido, ativar/desativar lote, reenviar e-mail...).
+     Só amplia a área de toque no celular — acima de sm nada muda. */
+  .tap-target {
+    display: inline-flex;
+    align-items: center;
+  }
+
+  @media (width < 40rem) {
+    .tap-target {
+      min-height: 2.5rem;
+    }
   }
 }

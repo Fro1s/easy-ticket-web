@@ -20,7 +20,7 @@ import { ticketLabel } from '@/lib/sector-label';
 
 export default function SuccessPage() {
   return (
-    <div className="relative min-h-screen overflow-hidden">
+    <div className="relative min-h-dvh overflow-hidden">
       <div
         aria-hidden
         className="absolute -top-[300px] left-1/2 -translate-x-1/2 w-[1000px] h-[600px] pointer-events-none blur-[80px]"

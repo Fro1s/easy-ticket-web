@@ -59,7 +59,7 @@ export default function EventDetailClient({ slug }: { slug: string }) {
 
   if (eventQuery.isLoading) {
     return (
-      <div className="min-h-screen">
+      <div className="min-h-dvh">
         <SiteHeader />
         <div className="max-w-[1440px] mx-auto px-6 md:px-16 py-16">
           <div className="aspect-[4/5] md:aspect-[21/9] rounded-[24px] bg-card border border-border animate-pulse mb-10" />
@@ -74,7 +74,7 @@ export default function EventDetailClient({ slug }: { slug: string }) {
 
   if (eventQuery.isError || !event) {
     return (
-      <div className="min-h-screen">
+      <div className="min-h-dvh">
         <SiteHeader />
         <div className="max-w-[800px] mx-auto px-6 py-24 text-center">
           <div className="font-display text-3xl font-bold mb-3">Evento não encontrado</div>
@@ -163,7 +163,7 @@ export default function EventDetailClient({ slug }: { slug: string }) {
   }
 
   return (
-    <div className="min-h-screen">
+    <div className="min-h-dvh">
       <SiteHeader />
 
       {/* Breadcrumb */}
