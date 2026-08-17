@@ -97,20 +97,25 @@ function DatePickerField({
       <Label className="font-mono text-[11px] tracking-[2px] uppercase text-ink-dim">
         {label}{required && ' *'}
       </Label>
-      <div className="grid grid-cols-[1fr_120px] gap-2">
+      <div className="grid grid-cols-[1fr_100px] sm:grid-cols-[1fr_120px] gap-2">
         <Popover open={open} onOpenChange={setOpen}>
           <PopoverTrigger
             className={cn(
               'inline-flex items-center h-12 px-4 rounded-[4px] border-[1.5px] border-border bg-input',
               'font-body text-[15px] text-foreground hover:border-accent/60 transition-colors',
               'outline-none focus-visible:border-accent focus-visible:ring-2 focus-visible:ring-accent/30',
+              // sem min-w-0 a data por extenso vaza do gatilho no celular
+              'min-w-0 text-left',
               !date && 'text-ink-dim',
             )}
           >
-            <CalendarIcon className="mr-2 h-4 w-4" />
-            {date ? fmtDate(date, "dd 'de' MMMM 'de' yyyy", { locale: ptBR }) : 'Escolha a data'}
+            <CalendarIcon className="mr-2 h-4 w-4 shrink-0" />
+            <span className="truncate">
+              {date ? fmtDate(date, "dd 'de' MMMM 'de' yyyy", { locale: ptBR }) : 'Escolha a data'}
+            </span>
           </PopoverTrigger>
           <PopoverContent className="w-auto p-0" align="start">
+            {/* tamanho da célula vem do default responsivo de ui/calendar */}
             <Calendar
               mode="single"
               selected={date}
@@ -519,7 +524,7 @@ export default function NovoEventoPage() {
                 <Input value={artist} onChange={(e) => setArtist(e.target.value)} maxLength={200} required />
               </div>
 
-              <div className="grid grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div className="space-y-2">
                   <Label className="font-mono text-[11px] tracking-[2px] uppercase text-ink-dim">Categoria *</Label>
                   <Select value={category} onValueChange={(v) => v && setCategory(v as CreateEventDto['category'])}>
@@ -656,7 +661,7 @@ export default function NovoEventoPage() {
                       ? 'Chave PIX usada no checkout do comprador.'
                       : 'Opcional. Usada apenas pelo painel do vendedor (venda por e-mail) — o comprador online paga pela Abacate.'}
                   </div>
-                  <div className="grid grid-cols-[1fr_180px] gap-3">
+                  <div className="grid grid-cols-1 sm:grid-cols-[1fr_180px] gap-3">
                     <div className="space-y-2">
                       <Label className="font-mono text-[11px] tracking-[2px] uppercase text-ink-dim">
                         Chave PIX {provider === CreateEventDtoPaymentProvider.MANUAL_PIX ? '*' : '(opcional)'}
@@ -701,7 +706,7 @@ export default function NovoEventoPage() {
                   <Label className="font-mono text-[11px] tracking-[2px] uppercase text-ink-dim">
                     Taxa Easy Ticket (%)
                   </Label>
-                  <div className="grid grid-cols-[160px_1fr] gap-3 items-center">
+                  <div className="grid grid-cols-1 sm:grid-cols-[160px_1fr] gap-3 items-center">
                     <Input
                       type="number"
                       min={0}
@@ -753,8 +758,9 @@ export default function NovoEventoPage() {
                       key={i}
                       className="border border-border/50 rounded-[6px] p-3 bg-card/40"
                     >
-                      <div className="grid grid-cols-[1fr_60px_140px_100px_36px] gap-2 items-end">
-                        <div className="space-y-1.5">
+                      {/* No celular o nome ocupa a linha toda e os campos numéricos ficam 2 a 2 */}
+                      <div className="grid grid-cols-2 md:grid-cols-[1fr_60px_140px_100px_36px] gap-2 items-end">
+                        <div className="col-span-2 md:col-span-1 space-y-1.5">
                           <Label className="font-mono text-[10px] tracking-[1.5px] uppercase text-ink-dim">Nome</Label>
                           <Input
                             value={s.name}
@@ -802,7 +808,7 @@ export default function NovoEventoPage() {
                           type="button"
                           onClick={() => sectors.length > 1 && setSectors(sectors.filter((_, j) => j !== i))}
                           disabled={sectors.length <= 1}
-                          className="h-12 grid place-items-center text-red-400 hover:text-red-300 disabled:opacity-30 text-xl"
+                          className="h-12 w-11 justify-self-end md:w-auto md:justify-self-stretch grid place-items-center text-red-400 hover:text-red-300 disabled:opacity-30 text-xl"
                           aria-label="Remover setor"
                         >
                           ×
@@ -851,17 +857,18 @@ export default function NovoEventoPage() {
                 </div>
               )}
 
-              <div className="flex gap-3 pt-4 border-t border-border/40">
+              <div className="flex flex-col sm:flex-row gap-3 pt-4 border-t border-border/40">
                 <Button
                   type="submit"
                   variant="accent"
                   size="lg"
                   disabled={!canSubmit}
+                  className="w-full sm:w-auto"
                 >
                   {create.isPending ? 'Criando…' : 'Criar como rascunho'}
                 </Button>
-                <Link href="/painel-produtor">
-                  <Button type="button" variant="outline" size="lg">
+                <Link href="/painel-produtor" className="w-full sm:w-auto">
+                  <Button type="button" variant="outline" size="lg" className="w-full sm:w-auto">
                     Cancelar
                   </Button>
                 </Link>

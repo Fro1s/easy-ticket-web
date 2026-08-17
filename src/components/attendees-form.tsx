@@ -71,7 +71,8 @@ export function AttendeesForm({
             key={i}
             className="grid grid-cols-1 md:grid-cols-[40px_1fr_1fr] gap-2 items-start"
           >
-            <div className="font-mono text-xs text-ink-dim pt-2">#{i + 1}</div>
+            {/* o pt-2 só alinha com o input quando o grid tem colunas (md+) */}
+            <div className="font-mono text-xs text-ink-dim md:pt-2">#{i + 1}</div>
             <div>
               <input
                 aria-label={`Nome do ingresso ${i + 1}`}
@@ -79,7 +80,8 @@ export function AttendeesForm({
                 onChange={(e) => update(i, { name: e.target.value })}
                 placeholder="Nome do portador"
                 className={cn(
-                  'w-full bg-card/40 border border-border/50 rounded-[6px] px-3 py-2 text-sm',
+                  // 16px no celular evita o auto-zoom do iOS; sm+ mantém o visual original
+                  'w-full bg-card/40 border border-border/50 rounded-[6px] px-3 py-2.5 sm:py-2 text-[16px] sm:text-sm',
                   showNameErr && 'border-red-400/50',
                 )}
               />
@@ -96,7 +98,8 @@ export function AttendeesForm({
                 onChange={(e) => update(i, { email: e.target.value })}
                 placeholder={requireEmail ? 'Email' : 'Email (opcional)'}
                 className={cn(
-                  'w-full bg-card/40 border border-border/50 rounded-[6px] px-3 py-2 text-sm',
+                  // 16px no celular evita o auto-zoom do iOS; sm+ mantém o visual original
+                  'w-full bg-card/40 border border-border/50 rounded-[6px] px-3 py-2.5 sm:py-2 text-[16px] sm:text-sm',
                   showEmailErr && 'border-red-400/50',
                 )}
               />

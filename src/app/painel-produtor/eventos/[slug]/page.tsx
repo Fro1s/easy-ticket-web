@@ -179,14 +179,21 @@ function Kpi({
   return (
     <div
       className={cn(
-        'border rounded-[6px] p-3',
+        'border rounded-[6px] p-2.5 sm:p-3',
         accent ? 'border-accent/60 bg-accent/5' : 'border-border/50 bg-card/40',
       )}
     >
       <div className="font-mono text-[10px] tracking-[1.5px] uppercase text-ink-dim mb-1">
         {label}
       </div>
-      <div className={cn('font-display text-lg font-bold', accent && 'text-accent')}>
+      <div
+        className={cn(
+          // 15px no celular: em 2 colunas o card tem ~130px úteis e "R$ 123.456,78"
+          // a 18px quebra no meio da moeda.
+          'font-display text-[15px] sm:text-lg font-bold max-sm:tabular-nums',
+          accent && 'text-accent',
+        )}
+      >
         {value}
       </div>
     </div>
@@ -335,7 +342,7 @@ function BatchManager({
   const items = batches.data?.data.items ?? [];
 
   return (
-    <section className="mb-10 border border-border/50 rounded-[6px] bg-card/30 p-4">
+    <section className="mb-10 border border-border/50 rounded-[6px] bg-card/30 p-3 sm:p-4">
       <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
         <div>
           <h2 className="font-display text-2xl font-bold">Lotes</h2>
@@ -348,7 +355,7 @@ function BatchManager({
           onValueChange={(v) => v && setSectorId(v)}
           items={sectors.map((s) => ({ value: s.id, label: s.name }))}
         >
-          <SelectTrigger className="w-[220px]">
+          <SelectTrigger className="w-full sm:w-[220px]">
             <SelectValue placeholder="Setor" />
           </SelectTrigger>
           <SelectContent>
@@ -455,13 +462,15 @@ function BatchManager({
           <div
             key={batch.id}
             className={cn(
-              "grid grid-cols-1 md:grid-cols-[1fr_120px_120px_120px_auto_auto] gap-3 items-center rounded-[4px] border border-border/40 bg-ink-deep/40 p-3",
+              // 2 colunas no celular: com 1 coluna cada filho vira uma faixa de
+              // largura total (preço sozinho numa linha, botões como barras).
+              "grid grid-cols-2 md:grid-cols-[1fr_120px_120px_120px_auto_auto] gap-3 items-center rounded-[4px] border border-border/40 bg-ink-deep/40 p-3",
               !batch.isActive && "opacity-50",
             )}
           >
-            <div>
-              <div className="font-medium flex items-center gap-2">
-                {batch.name}
+            <div className="col-span-2 md:col-span-1 min-w-0">
+              <div className="font-medium flex flex-wrap items-center gap-2 min-w-0">
+                <span className="min-w-0 break-words">{batch.name}</span>
                 {batch.ticketsPerUnit > 1 && (
                   <span className="inline-flex items-center gap-1 rounded-[3px] bg-accent/10 px-2 py-0.5 font-mono text-[10px] uppercase tracking-[1.5px] text-accent">
                     Combo {batch.ticketsPerUnit}x
@@ -480,7 +489,7 @@ function BatchManager({
             </div>
             <div className="font-mono text-sm">{fmtBRL(batch.priceCents)}</div>
             <div className="text-sm">{batch.capacity} ingressos</div>
-            <label className="flex items-center gap-2 text-xs text-ink-muted">
+            <label className="col-span-2 md:col-span-1 flex items-center gap-2 text-xs text-ink-muted">
               <input
                 type="checkbox"
                 checked={batch.producerOnly}
@@ -512,7 +521,7 @@ function BatchManager({
                   },
                 )
               }
-              className="font-mono text-[11px] uppercase tracking-widest px-2 py-1 rounded-[4px] border border-border hover:border-foreground transition-colors"
+              className="tap-target justify-center justify-self-start md:justify-self-auto font-mono text-[11px] uppercase tracking-widest px-2 py-1 rounded-[4px] border border-border hover:border-foreground transition-colors"
             >
               {batch.isActive ? 'Desativar' : 'Ativar'}
             </button>
@@ -522,7 +531,8 @@ function BatchManager({
               size="sm"
               disabled={batch.sold > 0 || removeMut.isPending}
               onClick={() => removeMut.mutate(batch.id)}
-              className="text-red-300 hover:text-red-200"
+              // no celular fica na ponta direita, longe do Ativar/Desativar
+              className="justify-self-end md:justify-self-auto text-red-300 hover:text-red-200"
             >
               <Trash2 className="w-4 h-4" />
             </Button>
@@ -653,7 +663,7 @@ export default function EventoDetailPage() {
       {(user) => (
         <>
           <ProducerHeader scope={user.role === 'ADMIN' ? 'admin' : 'producer'} />
-          <main className="min-h-dvh bg-ink-deep px-6 md:px-8 py-10 text-foreground">
+          <main className="min-h-dvh bg-ink-deep px-4 sm:px-6 md:px-8 py-6 sm:py-10 text-foreground">
             <div className="mx-auto max-w-6xl">
               <Link
                 href="/painel-produtor"
@@ -670,7 +680,9 @@ export default function EventoDetailPage() {
               <>
                 <div className="grid md:grid-cols-[280px_1fr] gap-8 mb-12">
                   <div
-                    className="w-full aspect-[3/4] rounded-[6px] bg-card"
+                    // 3/4 em largura total tomava a primeira tela inteira do
+                    // celular; vira faixa até o grid virar 2 colunas (md).
+                    className="w-full aspect-[16/9] md:aspect-[3/4] rounded-[6px] bg-card"
                     style={posterStyle(detail.posterUrl)}
                   />
                   <div>
@@ -695,7 +707,7 @@ export default function EventoDetailPage() {
                         )}
                       </span>
                     </div>
-                    <h1 className="font-display text-[40px] font-extrabold leading-[1] tracking-[-1.5px] mb-2">
+                    <h1 className="font-display text-[28px] sm:text-[40px] font-extrabold leading-[1] tracking-[-1px] sm:tracking-[-1.5px] break-words mb-2">
                       {detail.title}
                     </h1>
                     <div className="text-ink-dim mb-6">
@@ -759,29 +771,33 @@ export default function EventoDetailPage() {
                 )}
 
                 <Tabs defaultValue="lotes" className="mt-10">
-                  <TabsList className="h-auto w-full justify-start gap-1.5 rounded-[10px] border border-border/50 bg-card/40 p-1.5">
+                  {/* A rolagem horizontal vem da base (ui/tabs.tsx). Aqui só a
+                      sangria até a borda da tela no celular: com a faixa
+                      terminando no meio do padding, o corte parece bug; indo até
+                      a borda, parece o que é — uma pista que rola. */}
+                  <TabsList className="h-auto w-full justify-start gap-1.5 rounded-[10px] border border-border/50 bg-card/40 p-1.5 max-sm:-mx-4 max-sm:w-[calc(100%+2rem)] max-sm:rounded-none max-sm:border-x-0 max-sm:px-4">
                     <TabsTrigger
                       value="lotes"
-                      className="flex-none rounded-[7px] px-5 py-2.5 text-[15px] font-semibold text-ink-muted data-active:bg-accent data-active:text-accent-foreground data-active:shadow-sm"
+                      className="flex-none rounded-[7px] px-3 sm:px-5 py-2 sm:py-2.5 text-[13px] sm:text-[15px] font-semibold text-ink-muted data-active:bg-accent data-active:text-accent-foreground data-active:shadow-sm"
                     >
                       Lotes
                     </TabsTrigger>
                     <TabsTrigger
                       value="pedidos"
-                      className="flex-none rounded-[7px] px-5 py-2.5 text-[15px] font-semibold text-ink-muted data-active:bg-accent data-active:text-accent-foreground data-active:shadow-sm"
+                      className="flex-none rounded-[7px] px-3 sm:px-5 py-2 sm:py-2.5 text-[13px] sm:text-[15px] font-semibold text-ink-muted data-active:bg-accent data-active:text-accent-foreground data-active:shadow-sm"
                     >
                       Pedidos
                     </TabsTrigger>
                     <TabsTrigger
                       value="validar"
-                      className="flex-none rounded-[7px] px-5 py-2.5 text-[15px] font-semibold text-ink-muted data-active:bg-accent data-active:text-accent-foreground data-active:shadow-sm"
+                      className="flex-none rounded-[7px] px-3 sm:px-5 py-2 sm:py-2.5 text-[13px] sm:text-[15px] font-semibold text-ink-muted data-active:bg-accent data-active:text-accent-foreground data-active:shadow-sm"
                     >
                       Buscar / Validar
                     </TabsTrigger>
                     {user.role !== 'STAFF' && (
                       <TabsTrigger
                         value="configuracoes"
-                        className="flex-none rounded-[7px] px-5 py-2.5 text-[15px] font-semibold text-ink-muted data-active:bg-accent data-active:text-accent-foreground data-active:shadow-sm"
+                        className="flex-none rounded-[7px] px-3 sm:px-5 py-2 sm:py-2.5 text-[13px] sm:text-[15px] font-semibold text-ink-muted data-active:bg-accent data-active:text-accent-foreground data-active:shadow-sm"
                       >
                         Configurações
                       </TabsTrigger>
@@ -808,7 +824,7 @@ export default function EventoDetailPage() {
                             key={s}
                             onClick={() => setFilter(s)}
                             className={cn(
-                              'px-3 py-1 rounded-[3px] font-mono text-[10px] tracking-[1.5px] uppercase transition-colors',
+                              'tap-target px-3 py-1 rounded-[3px] font-mono text-[11px] sm:text-[10px] tracking-[1.5px] uppercase transition-colors',
                               filter === s
                                 ? 'bg-accent text-[#0A0A0F]'
                                 : 'bg-card/40 text-ink-dim border border-border/50 hover:text-foreground',
@@ -906,7 +922,7 @@ export default function EventoDetailPage() {
                                       },
                                     )
                                   }
-                                  className="font-mono text-[11px] uppercase tracking-widest px-3 py-1.5 rounded-[4px] border border-border hover:border-foreground transition-colors disabled:opacity-50"
+                                  className="tap-target justify-center font-mono text-[11px] uppercase tracking-widest px-3 py-1.5 rounded-[4px] border border-border hover:border-foreground transition-colors disabled:opacity-50"
                                 >
                                   {resendEmail.isPending && resendEmail.variables?.id === o.id ? 'Enviando…' : 'Reenviar e-mail'}
                                 </button>
@@ -952,7 +968,7 @@ export default function EventoDetailPage() {
 
                   <TabsContent value="validar">
                     {/* Attendee Search + Manual Validation */}
-                    <section className="mb-10 border border-border/50 rounded-[6px] bg-card/30 p-4 mt-6">
+                    <section className="mb-10 border border-border/50 rounded-[6px] bg-card/30 p-3 sm:p-4 mt-6">
                       <div className="mb-4">
                         <h2 className="font-display text-2xl font-bold">Buscar comprador / validar manual</h2>
                         <p className="text-xs text-ink-dim mt-1">
@@ -1206,7 +1222,7 @@ function SellByEmailDialog({
         onOpenChange(v);
       }}
     >
-      <DialogContent className="sm:max-w-[520px] max-h-[90vh] overflow-y-auto">
+      <DialogContent className="sm:max-w-[520px]">
         <DialogHeader>
           <div className="font-mono text-[10px] tracking-[2px] uppercase text-accent mb-1">
             VENDA DIRETA
@@ -1320,7 +1336,7 @@ function SellByEmailDialog({
                 placeholder="Maria Silva"
               />
             </div>
-            <div className="grid grid-cols-[1fr_100px] gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-[1fr_100px] gap-3">
               <div className="space-y-2">
                 <Label className="font-mono text-[10px] tracking-[1.5px] uppercase text-ink-dim">
                   Setor *
@@ -1408,16 +1424,21 @@ function SellByEmailDialog({
                 <div className="text-xs font-mono uppercase tracking-[1.5px] mb-2 text-ink-dim">
                   Identificar ingressos do combo ({expectedAttendees} no total)
                 </div>
-                <AttendeesForm
-                  expectedCount={expectedAttendees}
-                  value={attendees}
-                  onChange={setAttendees}
-                  defaultFirst={
-                    buyerName.trim() && email.trim()
-                      ? { name: buyerName.trim(), email: email.trim() }
-                      : undefined
-                  }
-                />
+                {/* Só a lista rola (o título fica fixo): num combo 10x são 20
+                    portadores, e sem teto de altura o form empurra o rodapé do
+                    dialog para fora do alcance no celular. */}
+                <div className="max-h-[38dvh] overflow-y-auto overscroll-contain pr-1 sm:max-h-none sm:overflow-visible sm:pr-0">
+                  <AttendeesForm
+                    expectedCount={expectedAttendees}
+                    value={attendees}
+                    onChange={setAttendees}
+                    defaultFirst={
+                      buyerName.trim() && email.trim()
+                        ? { name: buyerName.trim(), email: email.trim() }
+                        : undefined
+                    }
+                  />
+                </div>
               </div>
             )}
 

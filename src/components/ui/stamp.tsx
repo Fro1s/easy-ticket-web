@@ -1,3 +1,4 @@
+import type { CSSProperties } from 'react';
 import { cn } from '@/lib/utils';
 
 interface StampProps {
@@ -30,12 +31,14 @@ export function Stamp({
   return (
     <div
       className={cn(
-        'inline-block border-2 font-mono font-bold tracking-[1.5px] uppercase rounded-[2px]',
+        // a rotação entra na área rolável: no celular ela vira scroll horizontal,
+        // então só gira a partir de sm
+        'inline-block border-2 font-mono font-bold tracking-[1.5px] uppercase rounded-[2px] sm:transform-[rotate(var(--stamp-rot))]',
         colorMap[color],
         sizeMap[size],
         className
       )}
-      style={{ transform: `rotate(${rotate}deg)` }}
+      style={{ '--stamp-rot': `${rotate}deg` } as CSSProperties}
     >
       {children}
     </div>

@@ -262,7 +262,7 @@ function Scanner({ onScan }: ScannerProps) {
               setCameraError(null);
               void start();
             }}
-            className="font-mono text-[11px] uppercase tracking-widest px-4 py-2 border border-accent text-accent rounded-[4px]"
+            className="tap-target justify-center font-mono text-[11px] uppercase tracking-widest px-4 py-2 border border-accent text-accent rounded-[4px]"
           >
             Tentar novamente
           </button>
@@ -602,14 +602,15 @@ export default function PortariaPage() {
           className="min-h-dvh bg-background flex flex-col"
           onClick={primeAudio}
         >
-          <div className="flex items-center justify-between px-4 py-3 border-b border-border/40">
+          <div className="flex items-center justify-between gap-3 px-4 py-3 border-b border-border/40">
             <Link
               href={`/painel-produtor/eventos/${slug}`}
-              className="font-mono text-xs text-muted-foreground hover:text-foreground transition-colors"
+              className="tap-target shrink-0 font-mono text-xs text-muted-foreground hover:text-foreground transition-colors"
             >
               ← voltar
             </Link>
-            <div className="flex items-center gap-3">
+            {/* Cluster de status: no celular quebra em linhas em vez de empurrar a barra */}
+            <div className="flex items-center justify-end gap-3 max-sm:flex-wrap max-sm:gap-y-1 min-w-0">
               {isOffline && (
                 <span className="flex items-center gap-1 font-mono text-xs text-orange-400 animate-pulse">
                   <WifiOff className="w-3 h-3" /> offline
@@ -626,8 +627,12 @@ export default function PortariaPage() {
                 </span>
               )}
               {offlineReady && (
+                // Precisa aparecer JUSTAMENTE no celular: é a única confirmação
+                // que o operador tem, na porta do evento, de que o cache está
+                // armado antes de perder rede. O flex-wrap do pai acomoda.
                 <span className="font-mono text-[10px] text-muted-foreground uppercase">
-                  modo offline pronto
+                  <span className="sm:hidden">offline ok</span>
+                  <span className="hidden sm:inline">modo offline pronto</span>
                 </span>
               )}
               <span className="font-mono text-sm text-accent font-medium">

@@ -76,7 +76,8 @@ export function TicketCard({
           {title}
         </div>
         <div className="text-xs text-ink-muted mb-4 flex items-center gap-1.5">
-          📍 {venue} · {city}
+          {/* uma única linha truncável: em 360px o local não quebra em 2 linhas */}
+          <span className="min-w-0 max-sm:truncate">📍 {venue} · {city}</span>
         </div>
         <div className="flex justify-between items-baseline pt-3.5 border-t border-border">
           <div>

@@ -82,7 +82,7 @@ export default function AdminProdutoresPage() {
       {() => (
         <>
           <ProducerHeader scope="admin" />
-          <main className="min-h-dvh bg-ink-deep px-6 md:px-8 py-10 text-foreground">
+          <main className="min-h-dvh bg-ink-deep px-4 sm:px-6 md:px-8 py-10 text-foreground">
             <div className="mx-auto max-w-5xl">
               <div className="font-mono text-[11px] tracking-[2px] uppercase text-accent mb-3">
                 GESTÃO DE PRODUTORES
@@ -160,8 +160,8 @@ export default function AdminProdutoresPage() {
                   {producers.map((p) => (
                     <li key={p.id} className="border border-border/50 rounded-[6px] p-5 bg-card/40">
                       <div className="flex items-center justify-between gap-4 mb-2">
-                        <div className="font-display text-lg font-bold">{p.name}</div>
-                        <div className="font-mono text-[11px] text-ink-dim uppercase tracking-[1.5px]">
+                        <div className="min-w-0 break-words font-display text-lg font-bold">{p.name}</div>
+                        <div className="shrink-0 whitespace-nowrap font-mono text-[11px] text-ink-dim uppercase tracking-[1.5px]">
                           {p.eventCount} evento(s)
                         </div>
                       </div>
@@ -171,11 +171,12 @@ export default function AdminProdutoresPage() {
                           <span className="text-ink-dim">Sem logins ainda.</span>
                         ) : (
                           <ul className="space-y-1">
+                            {/* e-mail é token único: break-all + wrap evitam scroll horizontal no celular */}
                             {p.users.map((u) => (
-                              <li key={u.id} className="flex items-center gap-2 text-ink-muted">
-                                <span className="font-medium text-foreground">{u.name ?? '—'}</span>
+                              <li key={u.id} className="flex items-center gap-2 max-sm:flex-wrap max-sm:gap-y-0.5 min-w-0 text-ink-muted">
+                                <span className="font-medium text-foreground break-words">{u.name ?? '—'}</span>
                                 <span className="text-ink-dim">·</span>
-                                <span>{u.email}</span>
+                                <span className="min-w-0 break-all">{u.email}</span>
                               </li>
                             ))}
                           </ul>

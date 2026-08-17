@@ -141,13 +141,13 @@
   /* Alvo de toque mínimo para os chips/botões custom que não passam pelo
      <Button> (filtros de pedido, ativar/desativar lote, reenviar e-mail...).
      Só amplia a área de toque no celular — acima de sm nada muda. */
-  .tap-target {
-    display: inline-flex;
-    align-items: center;
-  }
-
+  /* Tudo dentro da media query: acima de sm a classe precisa ser INERTE. Com
+     `display: inline-flex` solto, um link no meio de um parágrafo virava caixa
+     flex e deslocava a baseline da linha inteira no desktop. */
   @media (width < 40rem) {
     .tap-target {
+      display: inline-flex;
+      align-items: center;
       min-height: 2.5rem;
     }
   }

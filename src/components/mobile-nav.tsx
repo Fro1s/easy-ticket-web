@@ -34,13 +34,17 @@ export function MobileNav({
   children?: React.ReactNode;
 }) {
   const pathname = usePathname();
-  const [open, setOpen] = React.useState(false);
+  // Guardamos a rota em que o menu foi aberto em vez de um booleano: assim
+  // "fechar ao navegar" (botão voltar, redirect de sessão) é consequência da
+  // rota mudar, não de um efeito que chama setState — que dispararia render em
+  // cascata e é o que a regra react-hooks/set-state-in-effect proíbe.
+  const [openedAt, setOpenedAt] = React.useState<string | null>(null);
+  const open = openedAt !== null && openedAt === pathname;
 
-  // Fecha quando a rota muda por fora do menu — botão voltar do navegador,
-  // redirect de sessão expirada — senão o painel fica cobrindo a página nova.
-  React.useEffect(() => {
-    setOpen(false);
-  }, [pathname]);
+  const setOpen = React.useCallback(
+    (next: boolean) => setOpenedAt(next ? pathname : null),
+    [pathname],
+  );
 
   React.useEffect(() => {
     if (!open) return;
@@ -49,13 +53,13 @@ export function MobileNav({
     }
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [open]);
+  }, [open, setOpen]);
 
   return (
     <div className={cn('md:hidden', className)}>
       <button
         type="button"
-        onClick={() => setOpen((o) => !o)}
+        onClick={() => setOpen(!open)}
         aria-expanded={open}
         aria-controls="mobile-nav-panel"
         aria-label={open ? 'Fechar menu' : 'Abrir menu'}

@@ -52,7 +52,9 @@ function MagicInner() {
   }, [token]);
 
   return (
-    <main className="min-h-dvh bg-ink-deep flex items-center justify-center px-6 text-foreground">
+    // py-10 dá respiro em tela baixa: o bloco é centrado e sem ele o botão
+    // encosta na barra do navegador no celular.
+    <main className="min-h-dvh bg-ink-deep flex items-center justify-center px-6 py-10 text-foreground">
       <div className="max-w-md w-full text-center">
         <div className="flex justify-center mb-8">
           <BrandMark size="md" />

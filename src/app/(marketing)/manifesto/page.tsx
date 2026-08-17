@@ -82,8 +82,8 @@ export default function ManifestoPage() {
       <section className="relative z-[5] max-w-[1280px] mx-auto px-6 md:px-16 pb-20">
         <div className="grid grid-cols-2 md:grid-cols-4 gap-px bg-border rounded-[20px] overflow-hidden border border-border">
           {NUMBERS.map(([n, l]) => (
-            <div key={l} className="bg-card p-6 md:p-8">
-              <div className="font-display text-[32px] md:text-[44px] font-extrabold tracking-[-1.5px] leading-none">
+            <div key={l} className="bg-card p-4 sm:p-6 md:p-8">
+              <div className="font-display text-[26px] sm:text-[32px] md:text-[44px] font-extrabold tracking-[-1.5px] leading-none">
                 {n}
               </div>
               <div className="text-[12px] text-ink-muted mt-2 leading-snug">{l}</div>

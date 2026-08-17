@@ -152,7 +152,9 @@ export default function CadastroPage() {
           />
         </Field>
 
-        <div className="grid grid-cols-2 gap-3">
+        {/* Duas colunas só a partir de sm: em 360px sobram ~118px por campo e
+            a máscara de CPF/telefone (e os erros) não cabem. */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <Field label="CPF" htmlFor="cpf" error={errors.cpf}>
             <Input
               id="cpf"

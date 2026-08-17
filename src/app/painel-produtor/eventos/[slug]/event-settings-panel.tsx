@@ -101,7 +101,9 @@ function SettingToggle({
         disabled={update.isPending}
         onClick={() => toggle(!value)}
         className={cn(
+          // o ::after invisível estende o alvo de toque para ~40px sem mexer no visual do switch
           'relative h-6 w-11 shrink-0 rounded-full border transition-colors',
+          "after:absolute after:-inset-x-1 after:-inset-y-2 after:content-['']",
           value ? 'bg-accent border-accent' : 'bg-card border-border',
           update.isPending && 'opacity-60 cursor-wait',
         )}

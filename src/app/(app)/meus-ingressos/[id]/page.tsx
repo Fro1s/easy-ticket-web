@@ -195,7 +195,9 @@ function TicketView({ ticket }: { ticket: MyTicketItem }) {
               </DataBlock>
             ) : null}
 
-            <div className="pt-4 border-t border-border flex flex-wrap gap-2">
+            {/* Empilha as 4 ações no celular: metade barra, metade botão
+                estreito era pior que qualquer um dos dois padrões inteiros. */}
+            <div className="pt-4 border-t border-border flex flex-wrap gap-2 max-sm:flex-col">
               {isValid ? (
                 <TransferTicketDialog
                   ticketId={ticket.id}

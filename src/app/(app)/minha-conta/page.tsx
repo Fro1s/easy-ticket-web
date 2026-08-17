@@ -69,7 +69,9 @@ function ProfileContent() {
       <div className="font-mono text-[11px] tracking-[2px] uppercase text-accent mb-3">
         SUA CONTA
       </div>
-      <h1 className="font-display text-[40px] md:text-[56px] font-bold tracking-[-1.8px] leading-[0.95] mb-2">
+      {/* Contas sem nome caem no e-mail inteiro — token sem espaço que a 40px
+          estoura a largura do celular; daí o corpo menor + break-words. */}
+      <h1 className="font-display text-[28px] sm:text-[40px] md:text-[56px] font-bold tracking-[-1.8px] leading-[0.95] mb-2 break-words">
         Olá, <span className="italic font-medium">{(profile.name ?? profile.email).split(' ')[0]}</span>.
       </h1>
       <p className="text-ink-muted text-[15px]">
@@ -142,9 +144,13 @@ function ProfileContent() {
                 {recentOrders.map((o) => {
                   const meta = ORDER_STATUS_LABEL[o.status];
                   return (
+                    // Grid no celular para o badge descer de linha: lado a lado
+                    // ele consome quase toda a largura em 360px e o título do
+                    // evento fica com uns poucos pixels. A partir de sm volta a
+                    // ser a mesma linha flex de sempre.
                     <div
                       key={o.id}
-                      className="flex items-center gap-3 p-3 rounded-[12px] border border-border bg-background/40"
+                      className="grid grid-cols-[48px_1fr] items-center gap-x-3 gap-y-2 p-3 rounded-[12px] border border-border bg-background/40 sm:flex sm:items-center"
                     >
                       <div
                         className="w-12 h-12 rounded-[8px] shrink-0"
@@ -160,7 +166,7 @@ function ProfileContent() {
                       </div>
                       <span
                         className={cn(
-                          'shrink-0 text-[10px] font-mono uppercase tracking-[1px] px-2.5 py-1 rounded-full border',
+                          'shrink-0 col-start-2 justify-self-start text-[10px] font-mono uppercase tracking-[1px] px-2.5 py-1 rounded-full border',
                           meta?.tone === 'ok' && 'border-accent/40 text-accent bg-accent/10',
                           meta?.tone === 'warn' &&
                             'border-[var(--accent-2)]/40 text-[var(--accent-2)] bg-[var(--accent-2)]/10',
@@ -215,11 +221,18 @@ function Stat({ n, label }: { n: number; label: string }) {
 
 function DataRow({ label, value, mono }: { label: string; value: string; mono?: boolean }) {
   return (
-    <div className="flex justify-between items-baseline py-2.5 border-b border-border last:border-b-0">
+    // No celular rótulo e valor empilham: o e-mail é um token sem ponto de
+    // quebra e não cabe ao lado do rótulo em 360px.
+    <div className="flex flex-col gap-0.5 sm:flex-row sm:gap-0 sm:justify-between sm:items-baseline py-2.5 border-b border-border last:border-b-0">
       <span className="text-[12px] text-ink-muted uppercase tracking-[1px] font-mono">
         {label}
       </span>
-      <span className={cn('text-[14px] text-foreground', mono && 'font-mono')}>
+      <span
+        className={cn(
+          'text-[14px] text-foreground min-w-0 break-all sm:text-right',
+          mono && 'font-mono'
+        )}
+      >
         {value}
       </span>
     </div>

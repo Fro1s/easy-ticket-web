@@ -134,7 +134,9 @@ export default function EntrarPage() {
 
         <Link
           href="/auth/esqueci-senha"
-          className="text-[12px] text-ink-muted hover:text-accent transition-colors self-end -mt-2 underline underline-offset-2"
+          // tap-target + px-1/-mx-1: aumenta a área de toque no celular sem
+          // deslocar o texto (o link fica colado no campo de senha).
+          className="tap-target px-1 -mx-1 text-[12px] text-ink-muted hover:text-accent transition-colors self-end -mt-2 underline underline-offset-2"
         >
           Esqueci minha senha
         </Link>

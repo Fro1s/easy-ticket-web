@@ -49,13 +49,13 @@ function KpiCard({
     <div
       className={`border ${
         accent ? 'border-accent/60 bg-accent/5' : 'border-border/50 bg-card/40'
-      } rounded-[6px] p-5`}
+      } rounded-[6px] p-4 sm:p-5`}
     >
       <div className="font-mono text-[10px] tracking-[1.5px] uppercase text-ink-dim mb-2">
         {label}
       </div>
       <div
-        className={`font-display text-2xl font-bold ${
+        className={`font-display text-xl sm:text-2xl font-bold ${
           accent ? 'text-accent' : ''
         }`}
       >
@@ -90,7 +90,7 @@ function StaffEventsView({ userName }: { userName: string }) {
           <div className="font-mono text-[11px] tracking-[2px] uppercase text-accent mb-3">
             EQUIPE DE VENDAS
           </div>
-          <h1 className="font-display text-[48px] md:text-[56px] font-extrabold leading-[0.95] tracking-[-2px] mb-10">
+          <h1 className="font-display text-[32px] sm:text-[48px] md:text-[56px] font-extrabold leading-[0.95] tracking-[-1px] sm:tracking-[-2px] break-words mb-6 sm:mb-10">
             Olá, {userName}
             <span className="text-accent">.</span>
           </h1>
@@ -144,7 +144,7 @@ function ProducerDashboardView({ userName }: { userName: string }) {
             <div className="font-mono text-[11px] tracking-[2px] uppercase text-accent mb-3">
               VISÃO GERAL
             </div>
-            <h1 className="font-display text-[48px] md:text-[56px] font-extrabold leading-[0.95] tracking-[-2px] mb-10">
+            <h1 className="font-display text-[32px] sm:text-[48px] md:text-[56px] font-extrabold leading-[0.95] tracking-[-1px] sm:tracking-[-2px] break-words mb-6 sm:mb-10">
               Olá, {userName}
               <span className="text-accent">.</span>
             </h1>
@@ -153,7 +153,7 @@ function ProducerDashboardView({ userName }: { userName: string }) {
               <div className="text-ink-dim">Carregando…</div>
             ) : dash ? (
               <>
-                <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-12">
+                <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3 mb-8 sm:mb-12">
                   <KpiCard
                     label="Receita bruta"
                     value={fmtBRL(dash.totalGrossRevenueCents)}
@@ -192,9 +192,9 @@ function ProducerDashboardView({ userName }: { userName: string }) {
                         href={`/painel-produtor/eventos/${e.slug}`}
                         className="block border border-border/50 rounded-[6px] p-5 bg-card/40 hover:border-accent/60 transition"
                       >
-                        <div className="flex items-start justify-between gap-4">
-                          <div className="flex-1 min-w-0">
-                            <div className="flex items-center gap-3 mb-1">
+                        <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between sm:gap-4">
+                          <div className="min-w-0 sm:flex-1">
+                            <div className="flex items-center gap-3 max-sm:flex-wrap max-sm:gap-y-1 mb-1">
                               <StatusPill status={e.status} />
                               {(e.kpis?.pendingManualOrdersCount ?? 0) > 0 && (
                                 <span className="font-mono text-[10px] tracking-[1.5px] uppercase px-2 py-1 rounded-[3px] bg-yellow-500/15 text-yellow-300">
@@ -214,14 +214,15 @@ function ProducerDashboardView({ userName }: { userName: string }) {
                               {e.venue.city}/{e.venue.state}
                             </div>
                           </div>
-                          <div className="text-right shrink-0">
+                          {/* No celular os KPIs viram uma linha só; a partir de sm voltam a ser bloco à direita */}
+                          <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1 sm:block text-left sm:text-right shrink-0">
                             <div className="font-mono text-[10px] tracking-[1.5px] uppercase text-ink-dim">
                               Vendidos
                             </div>
                             <div className="font-display text-2xl">
                               {(e.kpis?.ticketsSold ?? 0)}
                             </div>
-                            <div className="font-mono text-[11px] text-accent mt-1">
+                            <div className="font-mono text-[11px] text-accent sm:mt-1">
                               {fmtBRL((e.kpis?.netCents ?? 0))}
                             </div>
                           </div>

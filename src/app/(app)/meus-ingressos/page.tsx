@@ -101,7 +101,7 @@ function TicketsContent() {
 
 function EmptyState({ filter }: { filter: StatusFilter }) {
   return (
-    <div className="border border-border bg-card rounded-[24px] p-12 md:p-16 text-center">
+    <div className="border border-border bg-card rounded-[24px] p-6 sm:p-12 md:p-16 text-center">
       <div className="font-display text-[28px] font-bold mb-2">
         {filter === 'TODOS'
           ? 'Você ainda não tem ingressos.'
@@ -171,12 +171,16 @@ function TicketCardLink({ ticket }: { ticket: MyTicketItem }) {
           <div className="text-[11px] text-ink-muted font-mono uppercase tracking-[0.8px]">
             Setor
           </div>
-          <div className="flex items-center gap-1.5 text-[14px] font-semibold truncate">
+          <div className="flex items-center gap-1.5 text-[14px] font-semibold min-w-0">
             <span
               className="inline-block w-2 h-2 rounded-[2px] shrink-0"
               style={{ backgroundColor: ticket.sector.colorHex }}
             />
-            {ticketLabel(ticket.batchName, ticket.sector.name)}
+            {/* truncate precisa ficar no nó de texto: num container flex ele
+                corta o rótulo sem reticências. */}
+            <span className="truncate">
+              {ticketLabel(ticket.batchName, ticket.sector.name)}
+            </span>
           </div>
           {ticket.holderName && (
             <div className="text-[11px] text-ink-muted mt-1 truncate">

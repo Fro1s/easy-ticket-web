@@ -68,6 +68,21 @@ export function TransferTicketDialog({
   const [fieldError, setFieldError] = React.useState<string | null>(null)
   const [apiError, setApiError] = React.useState<string | null>(null)
 
+  // Foco automático só no desktop: no celular o dialog é um bottom-sheet e o
+  // teclado subiria junto com ele, tampando o rodapé de ações. Lido via
+  // useSyncExternalStore (e não setState num efeito, que gera render em
+  // cascata); no servidor o snapshot é `false`, então não há divergência de
+  // hidratação e o desktop segue com o foco de hoje.
+  const autoFocusRecipient = React.useSyncExternalStore(
+    (onChange) => {
+      const mq = window.matchMedia('(min-width: 640px)')
+      mq.addEventListener('change', onChange)
+      return () => mq.removeEventListener('change', onChange)
+    },
+    () => window.matchMedia('(min-width: 640px)').matches,
+    () => false,
+  )
+
   const mutation = useMutation({
     mutationFn: () => {
       const payload = parseRecipient(recipient)
@@ -153,7 +168,7 @@ export function TransferTicketDialog({
                 placeholder="nome@email.com ou 000.000.000-00"
                 aria-invalid={fieldError ? true : undefined}
                 autoComplete="off"
-                autoFocus
+                autoFocus={autoFocusRecipient}
               />
               {fieldError ? (
                 <p className="text-[12px] text-destructive">{fieldError}</p>

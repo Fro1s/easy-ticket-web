@@ -12,7 +12,7 @@ export function SectionHeading({ kicker, children, className }: SectionHeadingPr
       <div className="font-mono text-xs tracking-[2px] uppercase text-vermillion mb-2">
         — {kicker}
       </div>
-      <h2 className="font-display text-6xl font-normal tracking-tight leading-[0.95] m-0">
+      <h2 className="font-display text-4xl sm:text-5xl md:text-6xl font-normal tracking-tight leading-[0.95] m-0 break-words">
         {children}
       </h2>
     </div>

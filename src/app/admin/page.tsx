@@ -52,7 +52,7 @@ function KpiCard({
         {label}
       </div>
       <div
-        className={`font-display text-2xl font-bold ${
+        className={`font-display text-2xl font-bold max-sm:tabular-nums break-words ${
           accent ? 'text-accent' : ''
         }`}
       >
@@ -105,12 +105,13 @@ export default function AdminPage() {
       {(user) => (
         <>
           <ProducerHeader scope="admin" />
-          <main className="min-h-dvh bg-ink-deep px-6 md:px-8 py-10 text-foreground">
+          <main className="min-h-dvh bg-ink-deep px-4 sm:px-6 md:px-8 py-10 text-foreground">
             <div className="mx-auto max-w-6xl">
               <div className="font-mono text-[11px] tracking-[2px] uppercase text-accent mb-3">
                 VISÃO TOTAL DA PLATAFORMA
               </div>
-              <h1 className="font-display text-[48px] md:text-[56px] font-extrabold leading-[0.95] tracking-[-2px] mb-3">
+              {/* nome pode ser um e-mail: degrau de tamanho + quebra forçada evitam scroll horizontal no celular */}
+              <h1 className="font-display text-[30px] sm:text-[48px] md:text-[56px] font-extrabold leading-[0.95] tracking-[-1px] sm:tracking-[-2px] mb-3 break-words">
                 Olá, {user.name ?? user.email}
                 <span className="text-accent">.</span>
               </h1>
@@ -122,7 +123,7 @@ export default function AdminPage() {
               <div className="text-ink-dim">Carregando…</div>
             ) : dash ? (
               <>
-                <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-12">
+                <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3 mb-12">
                   <KpiCard label="Receita bruta total" value={fmtBRL(dash.totalGrossRevenueCents)} />
                   <KpiCard label="Taxa Easy Ticket" value={fmtBRL(dash.totalPlatformFeeCents)} accent />
                   <KpiCard label="Líquido aos produtores" value={fmtBRL(dash.totalNetCents)} />
@@ -138,9 +139,9 @@ export default function AdminPage() {
                     <li key={e.id} className="border border-border/50 rounded-[6px] bg-card/40">
                       <Link
                         href={`/painel-produtor/eventos/${e.slug}`}
-                        className="block p-5 hover:bg-elevated/30 transition rounded-t-[6px]"
+                        className="block p-4 sm:p-5 hover:bg-elevated/30 transition rounded-t-[6px]"
                       >
-                        <div className="flex items-start justify-between gap-4">
+                        <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-2 sm:gap-4">
                           <div className="flex-1 min-w-0">
                             <div className="flex items-center gap-3 mb-1 flex-wrap">
                               <span
@@ -168,20 +169,21 @@ export default function AdminPage() {
                               {e.venue.city}/{e.venue.state}
                             </div>
                           </div>
-                          <div className="text-right shrink-0">
+                          {/* no celular os KPIs viram uma linha só, abaixo do título */}
+                          <div className="flex items-baseline gap-2 sm:block text-left sm:text-right shrink-0">
                             <div className="font-mono text-[10px] tracking-[1.5px] uppercase text-ink-dim">
                               Vendidos
                             </div>
                             <div className="font-display text-2xl">
                               {(e.kpis?.ticketsSold ?? 0)}
                             </div>
-                            <div className="font-mono text-[11px] text-accent mt-1">
+                            <div className="font-mono text-[11px] text-accent sm:mt-1">
                               {fmtBRL((e.kpis?.netCents ?? 0))}
                             </div>
                           </div>
                         </div>
                       </Link>
-                      <div className="flex items-center gap-2 border-t border-border/40 px-5 py-3 flex-wrap">
+                      <div className="flex items-center gap-2 border-t border-border/40 px-4 sm:px-5 py-3 flex-wrap">
                         <span className="font-mono text-[10px] uppercase tracking-[1.5px] text-ink-dim">
                           Mover para organização
                         </span>
@@ -207,7 +209,7 @@ export default function AdminPage() {
                           disabled={
                             e.status !== 'PUBLISHED' && e.status !== 'ARCHIVED'
                           }
-                          className="ml-auto inline-flex items-center h-8 px-3 rounded-[4px] font-mono text-[10px] uppercase tracking-[1.5px] border border-border/50 text-ink-dim hover:text-foreground transition disabled:opacity-40 disabled:cursor-not-allowed"
+                          className="tap-target ml-auto inline-flex items-center h-8 px-3 rounded-[4px] font-mono text-[10px] uppercase tracking-[1.5px] border border-border/50 text-ink-dim hover:text-foreground transition disabled:opacity-40 disabled:cursor-not-allowed"
                         >
                           {e.status === 'ARCHIVED' ? 'Reativar' : 'Desativar'}
                         </button>

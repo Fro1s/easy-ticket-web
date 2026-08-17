@@ -93,7 +93,9 @@ export function ChangePasswordSection({
               setDone(false);
               setOpen(true);
             }}
-            className="text-[12px] text-accent hover:underline underline-offset-2"
+            // px-2/-mr-2 mantém o texto alinhado à borda do card e amplia a
+            // área de toque; tap-target garante 40px de altura no celular.
+            className="tap-target px-2 -mr-2 text-[12px] text-accent hover:underline underline-offset-2"
           >
             {hasPassword ? 'Alterar' : 'Definir senha'}
           </button>
@@ -104,7 +106,7 @@ export function ChangePasswordSection({
               reset();
               setOpen(false);
             }}
-            className="text-[12px] text-ink-muted hover:underline underline-offset-2"
+            className="tap-target px-2 -mr-2 text-[12px] text-ink-muted hover:underline underline-offset-2"
           >
             Cancelar
           </button>

@@ -115,7 +115,7 @@ export default function ProdutoresPage() {
           {/* COMP CARD */}
           <div className="relative hidden lg:block">
             <div
-              className="bg-card border border-border rounded-[24px] p-7"
+              className="bg-card border border-border rounded-[24px] p-5 sm:p-7"
               style={{ boxShadow: '0 30px 80px rgba(0,0,0,0.4)' }}
             >
               <div className="font-mono text-[11px] text-accent tracking-[1px] mb-5 uppercase">
@@ -198,7 +198,7 @@ export default function ProdutoresPage() {
         id="interesse"
         className="relative z-[5] max-w-[1280px] mx-auto px-6 md:px-16 py-20"
       >
-        <div className="relative overflow-hidden bg-card border border-border rounded-[32px] p-10 md:p-20 text-center">
+        <div className="relative overflow-hidden bg-card border border-border rounded-[32px] p-6 sm:p-10 md:p-20 text-center">
           <div
             aria-hidden
             className="absolute -top-32 left-1/2 -translate-x-1/2 w-[600px] h-[600px] rounded-full"
@@ -208,8 +208,9 @@ export default function ProdutoresPage() {
             }}
           />
           <div className="relative">
-            <h2 className="font-display text-[40px] md:text-[64px] font-bold tracking-[-2px] leading-[0.95] mb-5">
-              Pronto pra vender<br />
+            <h2 className="font-display text-[30px] sm:text-[40px] md:text-[64px] font-bold tracking-[-2px] leading-[0.95] mb-5">
+              Pronto pra vender<br className="hidden sm:inline" />
+              {' '}
               <span className="italic font-medium">do jeito certo?</span>
             </h2>
             <p className="text-ink-muted text-[16px] md:text-[18px] mb-9 max-w-[560px] mx-auto">
@@ -228,8 +229,9 @@ export default function ProdutoresPage() {
                 </Button>
               </Link>
             </div>
-            <div className="mt-8 font-mono text-[11px] text-ink-dim tracking-[1px]">
-              viniciusgbasilio@gmail.com · (12) 98309-6471
+            {/* contato tocável no celular: alvo de 40px via tap-target */}
+            <div className="mt-8 font-mono text-[12px] sm:text-[11px] text-ink-dim tracking-normal sm:tracking-[1px]">
+              <a href="mailto:viniciusgbasilio@gmail.com" className="tap-target break-all">viniciusgbasilio@gmail.com</a> · <a href="tel:+5512983096471" className="tap-target">(12) 98309-6471</a>
             </div>
           </div>
         </div>
@@ -255,16 +257,17 @@ function CompetitorRow({
     <div
       className={
         highlight
-          ? 'flex items-center justify-between py-2.5 px-3 rounded-[8px] bg-accent/10 border border-accent/30'
-          : 'flex items-center justify-between py-2.5 px-3'
+          ? 'flex items-center justify-between gap-2 py-2.5 px-2.5 sm:px-3 rounded-[8px] bg-accent/10 border border-accent/30'
+          : 'flex items-center justify-between gap-2 py-2.5 px-2.5 sm:px-3'
       }
     >
-      <div className="flex items-center gap-3">
+      {/* no celular o % desce de linha em vez de espremer o nome */}
+      <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 sm:gap-3 min-w-0">
         <div
           className={
             highlight
-              ? 'w-1.5 h-1.5 rounded-full bg-accent'
-              : 'w-1.5 h-1.5 rounded-full bg-border'
+              ? 'w-1.5 h-1.5 shrink-0 rounded-full bg-accent'
+              : 'w-1.5 h-1.5 shrink-0 rounded-full bg-border'
           }
         />
         <span
@@ -281,8 +284,8 @@ function CompetitorRow({
       <span
         className={
           highlight
-            ? 'font-display text-[18px] font-bold text-accent tracking-[-0.4px]'
-            : 'font-display text-[16px] font-medium text-foreground/70 tracking-[-0.4px]'
+            ? 'font-display text-[18px] font-bold text-accent tracking-[-0.4px] shrink-0'
+            : 'font-display text-[16px] font-medium text-foreground/70 tracking-[-0.4px] shrink-0'
         }
       >
         {repasse}
