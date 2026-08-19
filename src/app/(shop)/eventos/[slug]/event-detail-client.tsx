@@ -135,6 +135,9 @@ export default function EventDetailClient({ slug }: { slug: string }) {
   const maxQty = isComboOffer ? 1 : Math.min(2, Math.max(1, liveStock));
   const safeQty = Math.min(qty, maxQty);
 
+  // Ingressos que o pedido emite de fato: 2 unidades de um combo de 4 = 8.
+  const totalTickets = safeQty * offerTpu;
+
   const unitCents = offerBatch?.priceCents ?? 0;
   const unit = unitCents / 100;
   const subtotal = unit * safeQty;
@@ -293,13 +296,16 @@ export default function EventDetailClient({ slug }: { slug: string }) {
                             </span>
                           )}
                         </div>
-                        <div className="text-[11px] text-ink-muted font-mono mt-0.5">
-                          {soldOut
-                            ? 'ESGOTADO'
-                            : hideRemaining
-                              ? 'Disponível'
+                        {/* Com o estoque escondido, um setor comprável não diz
+                            nada: estar clicável já é o sinal. Só o esgotado
+                            continua avisando. */}
+                        {(soldOut || !hideRemaining) && (
+                          <div className="text-[11px] text-ink-muted font-mono mt-0.5">
+                            {soldOut
+                              ? 'ESGOTADO'
                               : `${avail.toLocaleString('pt-BR')} disponíveis`}
-                        </div>
+                          </div>
+                        )}
                       </div>
                       <div className="text-right shrink-0">
                         <div className="font-display text-[18px] sm:text-[20px] font-bold tracking-[-0.4px] tabular-nums">
@@ -396,13 +402,14 @@ export default function EventDetailClient({ slug }: { slug: string }) {
                   {selectedCombo ? selectedCombo.name : displaySectorLabel(selected)}
                 </span>
               </div>
-              {/* O combo é um lote próprio: repetir aqui o nome do lote avulso
-                  sugeriria que ele pertence àquele lote. O setor só entra
-                  quando há mais de um e a informação passa a importar. */}
+              {/* Total real de ingressos do pedido (quantidade × ingressos por
+                  unidade), não o "por unidade": fixo em "1 ingresso" com
+                  quantidade 2 logo acima do stepper, o número mentia.
+                  O combo é um lote próprio, então não repetimos aqui o nome do
+                  lote avulso — isso sugeriria que ele pertence àquele lote. O
+                  setor só entra quando há mais de um e passa a importar. */}
               <div className="text-[12px] text-ink-muted font-mono mt-1">
-                {selectedCombo
-                  ? `${selectedCombo.ticketsPerUnit} ingressos`
-                  : '1 ingresso'}
+                {totalTickets === 1 ? '1 ingresso' : `${totalTickets} ingressos`}
                 {event.sectors.length > 1 && ` · ${selected.name}`}
               </div>
             </div>

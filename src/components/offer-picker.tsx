@@ -59,11 +59,20 @@ export function OfferPicker({
   meta?: string;
   hideRemaining?: boolean;
 }) {
-  const stockLabel = (available: number) => {
+  /**
+   * Parte da legenda que fala de estoque. Com `hideRemaining`, uma oferta
+   * comprável não diz nada: ela estar listada e clicável já é o sinal de que dá
+   * para comprar, e escrever "Disponível" só ocupa espaço. Esgotado continua
+   * aparecendo — esconder o volume não é esconder o bloqueio, senão o comprador
+   * clica numa oferta que não existe mais.
+   */
+  const stockLabel = (available: number): string | null => {
     if (available <= 0) return 'ESGOTADO';
-    if (hideRemaining) return 'Disponível';
+    if (hideRemaining) return null;
     return `${available.toLocaleString('pt-BR')} disponíveis`;
   };
+
+  const hint = (...parts: (string | null)[]) => parts.filter(Boolean).join(' · ');
 
   return (
     <div className="bg-card border border-border rounded-[20px] p-6 md:p-7 mb-6">
@@ -92,7 +101,10 @@ export function OfferPicker({
         {individual && (
           <OfferRow
             label={individual.name}
-            hint={`1 ingresso · ${stockLabel(individual.available)}`}
+            // Sem "1 ingresso": além de não informar nada (todo lote não-combo
+            // rende um), colado no estoque virava "só tem 1 ingresso". Quem
+            // marca a diferença é o badge de ingressos dos combos.
+            hint={stockLabel(individual.available)}
             priceCents={individual.priceCents}
             checked={selectedComboId === null}
             disabled={individual.available <= 0}
@@ -105,9 +117,12 @@ export function OfferPicker({
             key={combo.id}
             label={combo.name}
             badge={`${combo.ticketsPerUnit} ingressos`}
-            hint={`${formatBRLFromCents(
-              Math.round(combo.priceCents / combo.ticketsPerUnit),
-            )} por ingresso · ${stockLabel(combo.available)}`}
+            hint={hint(
+              `${formatBRLFromCents(
+                Math.round(combo.priceCents / combo.ticketsPerUnit),
+              )} por ingresso`,
+              stockLabel(combo.available),
+            )}
             priceCents={combo.priceCents}
             checked={selectedComboId === combo.id}
             disabled={combo.available <= 0}
@@ -135,7 +150,8 @@ function OfferRow({
 }: {
   label: string;
   badge?: string;
-  hint: string;
+  /** Nulo/vazio quando não há nada a dizer — a linha some em vez de vir vazia. */
+  hint: string | null;
   priceCents: number;
   checked: boolean;
   disabled?: boolean;
@@ -171,7 +187,9 @@ function OfferRow({
             </span>
           )}
         </div>
-        <div className="text-[11px] text-ink-muted font-mono mt-0.5">{hint}</div>
+        {hint && (
+          <div className="text-[11px] text-ink-muted font-mono mt-0.5">{hint}</div>
+        )}
       </div>
       <div className="font-display text-[18px] sm:text-[20px] font-bold tracking-[-0.4px] tabular-nums shrink-0">
         {formatBRLFromCents(priceCents)}

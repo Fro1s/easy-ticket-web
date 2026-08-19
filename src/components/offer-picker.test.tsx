@@ -118,18 +118,39 @@ describe('OfferPicker', () => {
     expect(screen.getByRole('radio', { name: /combo dupla/i })).toBeEnabled();
   });
 
-  it('esconde a contagem de estoque quando hideRemaining está ligado', () => {
-    render(
-      <OfferPicker
-        combos={COMBOS}
-        individual={INDIVIDUAL}
-        selectedComboId={null}
-        onSelect={() => {}}
-        hideRemaining
-      />,
-    );
-    expect(screen.queryByText(/40 dispon/i)).not.toBeInTheDocument();
-    expect(screen.getAllByText(/dispon[íi]vel/i).length).toBeGreaterThan(0);
+  describe('hideRemaining', () => {
+    const comHide = (combos = COMBOS, individual = INDIVIDUAL) =>
+      render(
+        <OfferPicker
+          combos={combos}
+          individual={individual}
+          selectedComboId={null}
+          onSelect={() => {}}
+          hideRemaining
+        />,
+      );
+
+    it('não mostra a contagem de estoque', () => {
+      comHide();
+      expect(screen.queryByText(/40 dispon/i)).not.toBeInTheDocument();
+      expect(screen.queryByText(/20 dispon/i)).not.toBeInTheDocument();
+      expect(screen.queryByText(/100 dispon/i)).not.toBeInTheDocument();
+    });
+
+    it('não escreve "Disponível" — a oferta estar na lista já diz isso', () => {
+      comHide();
+      expect(screen.queryByText(/dispon[íi]vel/i)).not.toBeInTheDocument();
+    });
+
+    it('mantém o preço por ingresso dos combos', () => {
+      comHide();
+      expect(screen.getByText(/R\$ 40,00 por ingresso/)).toBeInTheDocument();
+    });
+
+    it('continua avisando ESGOTADO — esconder o volume não é esconder o bloqueio', () => {
+      comHide([{ ...COMBOS[0], available: 0 }]);
+      expect(screen.getByText(/esgotado/i)).toBeInTheDocument();
+    });
   });
 
   it('sem combos, continua sendo o seletor do lote individual', () => {
