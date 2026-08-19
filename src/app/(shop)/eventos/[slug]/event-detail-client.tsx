@@ -7,6 +7,11 @@ import { SiteHeader } from '@/components/site-header';
 import { SiteFooter } from '@/components/site-footer';
 import { Button } from '@/components/ui/button';
 import { FeeBadge } from '@/components/ui/fee-badge';
+import {
+  OfferPicker,
+  shouldShowOfferPicker,
+  type OfferOption,
+} from '@/components/offer-picker';
 import { isAxiosError } from 'axios';
 import {
   useEventsControllerFindBySlug,
@@ -103,6 +108,25 @@ export default function EventDetailClient({ slug }: { slug: string }) {
   const offerBatch = selectedCombo ?? selected.activeBatch;
   const offerTpu = offerBatch?.ticketsPerUnit ?? 1;
   const isComboOffer = offerTpu > 1;
+
+  // Combos não têm número "live" no availability — o backend só publica o
+  // agregado do setor, então o estoque de cada combo vem do próprio payload.
+  const comboOptions: OfferOption[] = (selected.comboBatches ?? []).map((c) => ({
+    id: c.id,
+    name: c.name,
+    priceCents: c.priceCents,
+    ticketsPerUnit: c.ticketsPerUnit,
+    available: c.available,
+  }));
+
+  // Estoque do lote avulso: usa o número "live" do setor, que é o que o
+  // backend recalcula a cada 30s a partir do lote ativo.
+  const individualStock = getOfferAvailability(
+    selected,
+    selected.activeBatch,
+    null,
+    availability?.sectors,
+  );
 
   // Estoque da OFERTA selecionada (lote avulso ou combo), não do setor agregado.
   // Lote/combo têm estoques independentes — combo de 3 não compartilha com o lote único.
@@ -219,6 +243,9 @@ export default function EventDetailClient({ slug }: { slug: string }) {
             />
           </div>
 
+          {/* Com um setor só não há setor a escolher: o card viraria uma linha
+              morta repetindo o que o seletor de ingresso abaixo já mostra. */}
+          {event.sectors.length > 1 && (
           <div className="bg-card border border-border rounded-[20px] p-6 md:p-7 mb-6">
             <div className="flex flex-col items-start gap-1 sm:flex-row sm:items-center sm:justify-between mb-5 sm:gap-3">
               <h3 className="font-display text-[22px] font-bold tracking-[-0.4px]">
@@ -238,8 +265,8 @@ export default function EventDetailClient({ slug }: { slug: string }) {
                 const isCombo = tpu > 1;
                 const priceCents = sector.activeBatch?.priceCents ?? 0;
                 return (
-                  <React.Fragment key={sector.id}>
                     <button
+                      key={sector.id}
                       type="button"
                       onClick={() => { if (!soldOut) { setSectorId(sector.id); setSelectedComboId(null); } }}
                       disabled={soldOut}
@@ -293,46 +320,37 @@ export default function EventDetailClient({ slug }: { slug: string }) {
                         {isSelected ? <div className="w-2 h-2 rounded-full bg-accent" /> : null}
                       </div>
                     </button>
-                    {isSelected && (sector.comboBatches?.length ?? 0) > 0 && (
-                      <div className="flex flex-col gap-2 pl-3 sm:pl-6 mt-1">
-                        {sector.comboBatches!.map((combo) => {
-                          const comboSelected = selectedComboId === combo.id;
-                          return (
-                            <button
-                              key={combo.id}
-                              type="button"
-                              onClick={() => setSelectedComboId(comboSelected ? null : combo.id)}
-                              className={cn(
-                                'flex items-center gap-3.5 px-4 py-3 rounded-xl border text-left transition-colors',
-                                comboSelected
-                                  ? 'border-accent bg-accent/[0.08]'
-                                  : 'border-border bg-transparent hover:border-foreground',
-                              )}
-                            >
-                              <div className="flex-1 min-w-0">
-                                <div className="text-[14px] font-semibold flex items-center gap-2 min-w-0">
-                                  <span className="truncate min-w-0">{combo.name}</span>
-                                  <span className="shrink-0 text-[10px] font-mono uppercase tracking-[1.5px] bg-accent/15 text-accent px-1.5 py-0.5 rounded-[3px]">
-                                    Combo {combo.ticketsPerUnit}x
-                                  </span>
-                                </div>
-                                <div className="text-[10px] text-ink-muted font-mono mt-0.5">
-                                  {formatBRLFromCents(Math.round(combo.priceCents / combo.ticketsPerUnit))} por ingresso
-                                </div>
-                              </div>
-                              <div className="font-display text-[18px] font-bold tracking-[-0.4px]">
-                                {formatBRLFromCents(combo.priceCents)}
-                              </div>
-                            </button>
-                          );
-                        })}
-                      </div>
-                    )}
-                  </React.Fragment>
                 );
               })}
             </div>
           </div>
+          )}
+
+          {/* Lote individual e combos são ofertas paralelas do setor, com
+              estoque e preço próprios, e só uma é comprada por pedido — por
+              isso são irmãs no mesmo seletor, e não o combo aninhado na linha
+              do lote (onde parecia pertencer a ele). */}
+          {shouldShowOfferPicker({
+            sectorCount: event.sectors.length,
+            comboCount: comboOptions.length,
+          }) && (
+          <OfferPicker
+            combos={comboOptions}
+            individual={
+              selected.activeBatch
+                ? {
+                    name: displaySectorLabel(selected),
+                    priceCents: selected.activeBatch.priceCents,
+                    available: individualStock,
+                  }
+                : null
+            }
+            selectedComboId={selectedComboId}
+            onSelect={setSelectedComboId}
+            meta={`${event.venue.name.toUpperCase()} · ${event.venue.capacity.toLocaleString('pt-BR')} LUGARES`}
+            hideRemaining={hideRemaining}
+          />
+          )}
 
           <div className="bg-card border border-border rounded-[20px] p-6 md:p-7">
             <h3 className="font-display text-[22px] font-bold tracking-[-0.4px] mb-3">
@@ -363,25 +381,45 @@ export default function EventDetailClient({ slug }: { slug: string }) {
               )}
             </div>
 
+            {/* Uma oferta só é comprada por pedido: quando há combo, ele É o
+                produto — o lote vira contexto secundário, não um segundo item. */}
             <div className="py-4 border-b border-dashed border-border">
-              <div className="text-[13px] text-ink-muted mb-1">Setor selecionado</div>
+              <div className="text-[13px] text-ink-muted mb-1">
+                {selectedCombo ? 'Combo selecionado' : 'Lote selecionado'}
+              </div>
               <div className="flex items-center gap-2">
                 <div
-                  className="w-2.5 h-2.5 rounded-[2px]"
+                  className="w-2.5 h-2.5 rounded-[2px] shrink-0"
                   style={{ backgroundColor: selected.colorHex }}
                 />
-                <span className="font-display text-[20px] font-bold">{displaySectorLabel(selected)}</span>
+                <span className="font-display text-[20px] font-bold">
+                  {selectedCombo ? selectedCombo.name : displaySectorLabel(selected)}
+                </span>
               </div>
-              {selectedCombo && (
-                <div className="text-[12px] text-accent font-mono mt-1">
-                  {selectedCombo.name} · Combo {selectedCombo.ticketsPerUnit}x
-                </div>
-              )}
+              {/* O combo é um lote próprio: repetir aqui o nome do lote avulso
+                  sugeriria que ele pertence àquele lote. O setor só entra
+                  quando há mais de um e a informação passa a importar. */}
+              <div className="text-[12px] text-ink-muted font-mono mt-1">
+                {selectedCombo
+                  ? `${selectedCombo.ticketsPerUnit} ingressos`
+                  : '1 ingresso'}
+                {event.sectors.length > 1 && ` · ${selected.name}`}
+              </div>
             </div>
 
             <div className="py-5 border-b border-dashed border-border">
               <div className="flex items-center justify-between">
-                <span className="text-sm">Quantidade</span>
+                {/* Com combo o stepper fica travado em 1 (regra do backend:
+                    "máximo de 1 combo por pedido") — sem legenda o botão + só
+                    parecia quebrado. */}
+                <span className="text-sm">
+                  Quantidade
+                  {isComboOffer && (
+                    <span className="block text-[11px] text-ink-muted font-mono mt-0.5">
+                      1 combo por pedido
+                    </span>
+                  )}
+                </span>
                 <div className="flex items-center gap-2">
                   <button
                     type="button"
