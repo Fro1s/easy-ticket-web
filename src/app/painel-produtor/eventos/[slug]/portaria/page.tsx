@@ -4,10 +4,21 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import { useMutation } from '@tanstack/react-query';
-import { Check, X, AlertTriangle, WifiOff, Camera } from 'lucide-react';
+import {
+  Camera,
+  ChevronLeft,
+  CircleCheck,
+  CircleX,
+  Search,
+  TriangleAlert,
+  Wifi,
+  WifiOff,
+} from 'lucide-react';
 import { RoleGate } from '@/components/role-gate';
+import { Button } from '@/components/ui/button';
 import { useProducerControllerGetEvent } from '@/generated/api';
 import { customInstance } from '@/lib/api';
+import { cn } from '@/lib/utils';
 import { ticketLabel } from '@/lib/sector-label';
 import {
   applyLocalValidation,
@@ -57,84 +68,93 @@ function fmtTime(iso: string): string {
   }
 }
 
-function FeedbackPanel({ feedback }: { feedback: FeedbackKind }) {
+/** Motivo da recusa, numa frase que o operador pode repetir para a pessoa. */
+function denialReason(feedback: FeedbackKind): string | null {
+  switch (feedback.kind) {
+    case 'already_used':
+      return feedback.usedAt
+        ? `Este ingresso já foi usado às ${fmtTime(feedback.usedAt)}`
+        : 'Este ingresso já foi usado';
+    case 'wrong_event':
+      return 'Este ingresso é de outro evento';
+    case 'not_found':
+      return 'Ingresso não encontrado';
+    case 'invalid_status':
+      return 'Este ingresso foi reembolsado ou transferido';
+    default:
+      return null;
+  }
+}
+
+/**
+ * Resposta da leitura. Ocupa todo o espaço abaixo da câmera para ser entendida
+ * de relance: cor, ícone e frase dizem sempre a mesma coisa.
+ *
+ * A recusa fica FORA de `.dark` de propósito: lá o `destructive` é um rosa claro
+ * para texto, e aqui ele precisa ser o vermelho forte de fundo.
+ */
+function FeedbackPanel({
+  feedback,
+  sessionCount,
+}: {
+  feedback: FeedbackKind;
+  sessionCount: number;
+}) {
+  const base = 'flex flex-1 flex-col items-center justify-center px-5 py-5 text-center';
+  const reason = denialReason(feedback);
+
   if (feedback.kind === 'success') {
     return (
-      <div className="w-full rounded-[8px] border-2 border-green-400 bg-green-400/10 p-6 text-center">
-        <div className="flex items-center justify-center gap-2 mb-2">
-          <Check className="w-4 h-4 text-green-400" />
-          <p className="font-mono text-xs text-green-400 uppercase tracking-widest">Bem-vindo</p>
-        </div>
-        <p className="text-4xl font-bold text-green-400">{feedback.holderFirstName}</p>
-        <p className="text-sm text-muted-foreground mt-2">
-          {ticketLabel(feedback.batchName, feedback.sectorName)} · {feedback.shortCode}
+      <div className={cn(base, 'bg-accent text-accent-foreground')}>
+        <CircleCheck className="size-16" strokeWidth={2.5} aria-hidden />
+        <p className="mt-2 text-5xl leading-none font-extrabold">Pode entrar</p>
+        <p className="mt-4 text-3xl leading-tight font-bold break-words">
+          {feedback.holderFirstName}
         </p>
-        <div
-          className="mt-3 mx-auto w-3 h-3 rounded-full"
-          style={{ backgroundColor: feedback.sectorColor }}
-        />
+        <p className="mt-2 flex items-center gap-2 text-xl">
+          <span
+            className="size-4 shrink-0 rounded-full border border-accent-foreground"
+            style={{ backgroundColor: feedback.sectorColor }}
+            aria-hidden
+          />
+          {ticketLabel(feedback.batchName, feedback.sectorName)}
+        </p>
+        <p className="mt-1 text-base tabular-nums">{feedback.shortCode}</p>
       </div>
     );
   }
 
-  if (feedback.kind === 'already_used') {
+  if (reason) {
     return (
-      <div className="w-full rounded-[8px] border-2 border-red-500 bg-red-500/10 p-6 text-center">
-        <div className="flex items-center justify-center gap-2 mb-2">
-          <X className="w-4 h-4 text-red-400" />
-          <p className="font-mono text-xs text-red-400 uppercase tracking-widest">Já usado</p>
-        </div>
-        {feedback.usedAt && (
-          <p className="text-sm text-muted-foreground">às {fmtTime(feedback.usedAt)}</p>
-        )}
-      </div>
-    );
-  }
-
-  if (feedback.kind === 'wrong_event') {
-    return (
-      <div className="w-full rounded-[8px] border-2 border-yellow-400 bg-yellow-400/10 p-6 text-center">
-        <p className="font-mono text-xs text-yellow-400 uppercase tracking-widest">
-          Outro evento
-        </p>
-      </div>
-    );
-  }
-
-  if (feedback.kind === 'not_found') {
-    return (
-      <div className="w-full rounded-[8px] border-2 border-red-500 bg-red-500/10 p-6 text-center">
-        <p className="font-mono text-xs text-red-400 uppercase tracking-widest">
-          Não encontrado
-        </p>
-      </div>
-    );
-  }
-
-  if (feedback.kind === 'invalid_status') {
-    return (
-      <div className="w-full rounded-[8px] border-2 border-yellow-400 bg-yellow-400/10 p-6 text-center">
-        <p className="font-mono text-xs text-yellow-400 uppercase tracking-widest">
-          Reembolsado / Transferido
-        </p>
+      <div className={cn(base, 'bg-destructive text-white')}>
+        <CircleX className="size-16" strokeWidth={2.5} aria-hidden />
+        <p className="mt-2 text-5xl leading-none font-extrabold">Não liberar</p>
+        <p className="mt-4 max-w-[22ch] text-2xl leading-tight font-semibold">{reason}</p>
       </div>
     );
   }
 
   if (feedback.kind === 'network_error') {
     return (
-      <div className="w-full rounded-[8px] border-2 border-orange-400 bg-orange-400/10 p-6 text-center">
-        <p className="font-mono text-xs text-orange-400 uppercase tracking-widest animate-pulse">
-          Sem conexão — tentando…
+      <div className={cn(base, 'dark border-y-4 border-warning bg-warning-soft text-warning')}>
+        <TriangleAlert className="size-16" strokeWidth={2.5} aria-hidden />
+        <p className="mt-2 text-4xl leading-none font-extrabold">Não deu para conferir</p>
+        <p className="mt-4 max-w-[24ch] text-xl leading-snug">
+          Sem conexão. Aponte a câmera para o ingresso de novo.
         </p>
       </div>
     );
   }
 
   return (
-    <div className="flex flex-col items-center gap-3 text-muted-foreground py-6">
-      <div className="w-3 h-3 rounded-full bg-accent animate-pulse" />
-      <p className="font-mono text-xs uppercase tracking-widest">Aguardando leitura</p>
+    <div className={cn(base, 'dark bg-background text-foreground')}>
+      <p className="text-2xl font-bold">Aponte para o QR Code</p>
+      <p className="mt-2 text-[17px] text-muted-foreground">A resposta aparece aqui.</p>
+      {sessionCount > 0 && (
+        <p className="mt-4 text-[17px] tabular-nums">
+          {sessionCount === 1 ? '1 entrada' : `${sessionCount} entradas`} por este aparelho
+        </p>
+      )}
     </div>
   );
 }
@@ -243,58 +263,118 @@ function Scanner({ onScan }: ScannerProps) {
   }, []);
 
   return (
-    <div className="relative w-full bg-black overflow-hidden" style={{ aspectRatio: '1/1' }}>
+    <div className="dark relative aspect-square max-h-[38dvh] w-full overflow-hidden bg-black text-foreground md:aspect-auto md:max-h-none md:w-1/2">
       <video
         ref={videoRef}
         autoPlay
         muted
         playsInline
-        className="absolute inset-0 w-full h-full object-cover"
+        className="absolute inset-0 h-full w-full object-cover"
       />
 
       {cameraError && (
-        <div className="absolute inset-0 flex flex-col items-center justify-center bg-black/90 p-6 text-center gap-3">
-          <AlertTriangle className="w-8 h-8 text-yellow-400" />
-          <p className="text-sm text-yellow-200 max-w-xs">{cameraError}</p>
-          <button
+        <div
+          role="alert"
+          className="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-background p-4 text-center"
+        >
+          <TriangleAlert className="size-10 text-warning" aria-hidden />
+          <p className="max-w-xs text-[17px]">{cameraError}</p>
+          <Button
             type="button"
+            variant="accent"
+            size="lg"
             onClick={() => {
               setCameraError(null);
               void start();
             }}
-            className="tap-target justify-center font-mono text-[11px] uppercase tracking-widest px-4 py-2 border border-accent text-accent rounded-[4px]"
           >
-            Tentar novamente
-          </button>
+            Tentar de novo
+          </Button>
         </div>
       )}
 
       {!started && !cameraError && (
-        <div className="absolute inset-0 flex flex-col items-center justify-center bg-black/85 p-6 text-center gap-4">
-          <Camera className="w-10 h-10 text-accent" />
-          <p className="text-sm text-foreground max-w-xs">
-            Toque para liberar o uso da câmera traseira.
+        <div className="absolute inset-0 flex flex-col items-center justify-center gap-4 bg-muted p-4 text-center">
+          <Camera className="size-12" aria-hidden />
+          <p className="max-w-xs text-[17px]">
+            Ligue a câmera para ler os ingressos. O navegador vai pedir permissão.
           </p>
-          <button
+          <Button
             type="button"
+            variant="accent"
+            size="lg"
             onClick={() => void start()}
             disabled={starting}
-            className="font-mono text-xs uppercase tracking-widest px-6 py-3 bg-accent text-background rounded-[4px] disabled:opacity-50"
           >
-            {starting ? 'Abrindo…' : 'Iniciar câmera'}
-          </button>
+            {starting ? 'Abrindo câmera…' : 'Ligar câmera'}
+          </Button>
         </div>
       )}
 
       {started && !cameraError && (
-        <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
-          <div className="relative w-56 h-56">
-            <div className="absolute top-0 left-0 w-8 h-8 border-t-[3px] border-l-[3px] border-accent" />
-            <div className="absolute top-0 right-0 w-8 h-8 border-t-[3px] border-r-[3px] border-accent" />
-            <div className="absolute bottom-0 left-0 w-8 h-8 border-b-[3px] border-l-[3px] border-accent" />
-            <div className="absolute bottom-0 right-0 w-8 h-8 border-b-[3px] border-r-[3px] border-accent" />
+        <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
+          <div className="relative size-56">
+            <div className="absolute top-0 left-0 size-10 border-t-4 border-l-4 border-accent" />
+            <div className="absolute top-0 right-0 size-10 border-t-4 border-r-4 border-accent" />
+            <div className="absolute bottom-0 left-0 size-10 border-b-4 border-l-4 border-accent" />
+            <div className="absolute right-0 bottom-0 size-10 border-r-4 border-b-4 border-accent" />
           </div>
         </div>
+      )}
+    </div>
+  );
+}
+
+/**
+ * Situação da internet, sempre à vista. Precisa aparecer JUSTAMENTE no celular:
+ * é a única confirmação que o operador tem, na porta do evento, de que a lista
+ * de ingressos está salva antes de perder a rede.
+ */
+function ConnectionStatus({
+  isOffline,
+  offlineReady,
+  pendingCount,
+  conflictCount,
+}: {
+  isOffline: boolean;
+  offlineReady: boolean;
+  pendingCount: number;
+  conflictCount: number;
+}) {
+  const text = isOffline
+    ? offlineReady
+      ? 'Sem internet. A leitura continua.'
+      : 'Sem internet. Não dá para conferir ingressos agora.'
+    : offlineReady
+      ? 'Se a internet cair, a leitura continua.'
+      : 'Ainda não funciona sem internet.';
+  const Icon = isOffline ? WifiOff : Wifi;
+
+  return (
+    <div
+      role="status"
+      className={cn(
+        'dark space-y-1 px-4 py-2.5 text-[15px] leading-snug',
+        isOffline ? 'bg-warning-soft text-warning' : 'border-y border-border bg-background text-foreground',
+      )}
+    >
+      <p className="flex items-center gap-2 font-medium">
+        <Icon className="size-5 shrink-0" aria-hidden />
+        {text}
+      </p>
+      {pendingCount > 0 && (
+        <p>
+          {pendingCount === 1
+            ? '1 entrada feita sem internet ainda não foi enviada.'
+            : `${pendingCount} entradas feitas sem internet ainda não foram enviadas.`}
+        </p>
+      )}
+      {conflictCount > 0 && (
+        <p className="font-medium text-destructive">
+          {conflictCount === 1
+            ? '1 ingresso liberado sem internet já tinha sido usado.'
+            : `${conflictCount} ingressos liberados sem internet já tinham sido usados.`}
+        </p>
       )}
     </div>
   );
@@ -335,6 +415,8 @@ export default function PortariaPage() {
   const validatedCount =
     (eventRes as { data?: { kpis?: { ticketsValidated?: number } } })?.data?.kpis
       ?.ticketsValidated ?? 0;
+
+  const eventTitle = (eventRes as { data?: { title?: string } })?.data?.title;
 
   const validateMutation = useMutation({
     mutationFn: (qrToken: string) =>
@@ -599,56 +681,57 @@ export default function PortariaPage() {
     <RoleGate allow={['PRODUCER', 'ADMIN']}>
       {() => (
         <div
-          className="min-h-dvh bg-background flex flex-col"
+          // `.dark` fica em cada faixa, não aqui: a recusa precisa do vermelho
+          // forte do tema claro (ver FeedbackPanel).
+          className="flex min-h-dvh flex-col"
           onClick={primeAudio}
         >
-          <div className="flex items-center justify-between gap-3 px-4 py-3 border-b border-border/40">
+          <header className="dark flex items-center justify-between gap-3 bg-background px-2 py-1.5 text-foreground">
             <Link
               href={`/painel-produtor/eventos/${slug}`}
-              className="tap-target shrink-0 font-mono text-xs text-muted-foreground hover:text-foreground transition-colors"
+              className="flex min-h-11 min-w-0 items-center gap-1 rounded-lg px-2 font-semibold outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
-              ← voltar
+              <ChevronLeft className="size-5 shrink-0" aria-hidden />
+              <span className="sr-only">Sair da portaria de </span>
+              <span className="truncate">{eventTitle ?? 'Voltar'}</span>
             </Link>
-            {/* Cluster de status: no celular quebra em linhas em vez de empurrar a barra */}
-            <div className="flex items-center justify-end gap-3 max-sm:flex-wrap max-sm:gap-y-1 min-w-0">
-              {isOffline && (
-                <span className="flex items-center gap-1 font-mono text-xs text-orange-400 animate-pulse">
-                  <WifiOff className="w-3 h-3" /> offline
-                </span>
-              )}
-              {pendingCount > 0 && (
-                <span className="font-mono text-xs text-yellow-400">
-                  {pendingCount} offline p/ sincronizar
-                </span>
-              )}
-              {conflictCount > 0 && (
-                <span className="font-mono text-xs text-red-400">
-                  {conflictCount} conflito{conflictCount > 1 ? 's' : ''} (validado 2x)
-                </span>
-              )}
-              {offlineReady && (
-                // Precisa aparecer JUSTAMENTE no celular: é a única confirmação
-                // que o operador tem, na porta do evento, de que o cache está
-                // armado antes de perder rede. O flex-wrap do pai acomoda.
-                <span className="font-mono text-[10px] text-muted-foreground uppercase">
-                  <span className="sm:hidden">offline ok</span>
-                  <span className="hidden sm:inline">modo offline pronto</span>
-                </span>
-              )}
-              <span className="font-mono text-sm text-accent font-medium">
-                {validatedCount} / {totalTickets} validados
-              </span>
-            </div>
-          </div>
-
-          <Scanner onScan={handleScan} />
-
-          <div className="flex-1 flex flex-col p-4 w-full max-w-sm mx-auto">
-            <FeedbackPanel feedback={feedback} />
-            <p className="font-mono text-xs text-muted-foreground/50 text-center mt-auto pt-6 uppercase tracking-widest">
-              Portaria · {slug}
+            <p className="shrink-0 px-2 text-right text-[15px] leading-tight tabular-nums">
+              <strong className="text-lg">{validatedCount}</strong> de {totalTickets}
+              <br />
+              entraram
             </p>
-          </div>
+          </header>
+          <ConnectionStatus
+            isOffline={isOffline}
+            offlineReady={offlineReady}
+            pendingCount={pendingCount}
+            conflictCount={conflictCount}
+          />
+
+          <main className="flex flex-1 flex-col md:flex-row">
+            <h1 className="sr-only">Portaria</h1>
+            <Scanner onScan={handleScan} />
+            <div role="status" className="flex flex-1">
+              <FeedbackPanel feedback={feedback} sessionCount={sessionCount} />
+            </div>
+          </main>
+
+          <footer className="dark bg-background px-4 text-foreground pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))]">
+            {/* Sair desta tela sem rede perderia o leitor: não haveria como
+                carregá-la de novo na porta do evento. */}
+            {isOffline ? (
+              <p className="flex min-h-14 items-center justify-center text-center text-[15px] text-muted-foreground">
+                A busca por nome volta quando houver internet.
+              </p>
+            ) : (
+              <Button asChild variant="outline" size="lg" full>
+                <Link href={`/painel-produtor/eventos/${slug}?aba=compradores`}>
+                  <Search aria-hidden />
+                  Buscar por nome ou código
+                </Link>
+              </Button>
+            )}
+          </footer>
         </div>
       )}
     </RoleGate>

@@ -1,17 +1,29 @@
 import { ImageResponse } from 'next/og';
-import { fetchEventForMeta, buildEventDescription } from '@/lib/seo';
+import { OG_ACCENT, OG_INK, OgBrand, ogFonts } from '@/lib/og-brand';
+import { fetchEventForMeta } from '@/lib/seo';
 
 export const size = { width: 1200, height: 630 };
 export const contentType = 'image/png';
 export const alt = 'Evento no Easy Ticket';
+
+// O servidor roda em UTC: sem o fuso, um show às 22h sairia com o dia seguinte.
+const dateFormatter = new Intl.DateTimeFormat('pt-BR', {
+  day: 'numeric',
+  month: 'long',
+  hour: '2-digit',
+  minute: '2-digit',
+  timeZone: 'America/Sao_Paulo',
+});
 
 export default async function EventOgImage(
   { params }: { params: Promise<{ slug: string }> },
 ) {
   const { slug } = await params;
   const event = await fetchEventForMeta(slug);
-  const title = event?.title ?? 'Easy Ticket';
-  const subtitle = event ? buildEventDescription(event) : 'Menor taxa do Brasil';
+  const title = event?.title ?? 'Ingressos com taxa de 2,5%';
+  const place = [event?.venue?.name, event?.venue?.city].filter(Boolean).join(', ');
+  const date = event?.startsAt ? dateFormatter.format(new Date(event.startsAt)) : '';
+  const titleSize = title.length > 60 ? 84 : title.length > 32 ? 100 : 144;
 
   return new ImageResponse(
     (
@@ -22,23 +34,30 @@ export default async function EventOgImage(
           display: 'flex',
           flexDirection: 'column',
           justifyContent: 'space-between',
-          background: event?.posterUrl
-            ? `linear-gradient(rgba(10,10,15,0.72), rgba(10,10,15,0.92))`
-            : '#0A0A0F',
-          padding: 80,
+          background: OG_ACCENT,
+          color: OG_INK,
+          padding: '64px 72px',
+          fontFamily: 'Archivo',
         }}
       >
-        <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-          <span style={{ fontSize: 34, fontWeight: 800, fontStyle: 'italic', color: '#fff' }}>easy</span>
-          <div style={{ width: 10, height: 10, borderRadius: 10, background: '#D1FF4D' }} />
-          <span style={{ fontSize: 34, color: '#fff' }}>ticket</span>
-        </div>
+        <OgBrand fontSize={52} onAccent />
         <div style={{ display: 'flex', flexDirection: 'column' }}>
-          <span style={{ fontSize: 68, fontWeight: 800, color: '#fff', lineHeight: 1.05 }}>{title}</span>
-          <span style={{ marginTop: 20, fontSize: 34, color: '#D1FF4D' }}>{subtitle}</span>
+          <div
+            style={{
+              display: 'block',
+              fontSize: titleSize,
+              lineHeight: 0.95,
+              letterSpacing: -1,
+              lineClamp: 3,
+            }}
+          >
+            {title}
+          </div>
+          {date ? <div style={{ marginTop: 32, fontSize: 44 }}>{date}</div> : null}
+          {place ? <div style={{ marginTop: 8, fontSize: 44 }}>{place}</div> : null}
         </div>
       </div>
     ),
-    { ...size },
+    { ...size, fonts: await ogFonts() },
   );
 }

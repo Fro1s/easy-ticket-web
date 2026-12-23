@@ -32,13 +32,13 @@ describe('formatCpfDisplay', () => {
 
 describe('validateRecipient', () => {
   it('returns error for empty value', () => {
-    expect(validateRecipient('')).toBe('Informe o email ou CPF do destinatário')
-    expect(validateRecipient('   ')).toBe('Informe o email ou CPF do destinatário')
+    expect(validateRecipient('')).toBe('Informe o e-mail ou CPF do destinatário')
+    expect(validateRecipient('   ')).toBe('Informe o e-mail ou CPF do destinatário')
   })
   it('returns error for malformed email', () => {
-    expect(validateRecipient('notanemail')).toBe('Email inválido')
-    expect(validateRecipient('missing@')).toBe('Email inválido')
-    expect(validateRecipient('@nodomain.com')).toBe('Email inválido')
+    expect(validateRecipient('notanemail')).toBe('E-mail inválido')
+    expect(validateRecipient('missing@')).toBe('E-mail inválido')
+    expect(validateRecipient('@nodomain.com')).toBe('E-mail inválido')
   })
   it('returns null for valid email', () => {
     expect(validateRecipient('user@example.com')).toBeNull()

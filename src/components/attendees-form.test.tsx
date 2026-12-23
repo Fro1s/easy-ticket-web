@@ -24,5 +24,5 @@ it('mostra erro de email vazio quando requireEmail', () => {
     return <AttendeesForm expectedCount={1} value={v} onChange={setV} requireEmail />;
   }
   render(<Harness />);
-  expect(screen.getByText(/email obrigat/i)).toBeInTheDocument();
+  expect(screen.getByText(/e-mail obrigat/i)).toBeInTheDocument();
 });

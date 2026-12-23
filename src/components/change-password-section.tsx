@@ -2,6 +2,7 @@
 
 import * as React from 'react';
 import { isAxiosError } from 'axios';
+import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { Field } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
@@ -78,62 +79,48 @@ export function ChangePasswordSection({
     }
   }
 
-  const title = hasPassword ? 'Senha' : 'Criar senha';
-
   return (
-    <section className="bg-card border border-border rounded-[20px] p-6 md:p-7">
-      <div className="flex items-center justify-between mb-5">
-        <h2 className="font-display text-[20px] font-bold tracking-[-0.4px]">
-          {title}
-        </h2>
-        {!open ? (
-          <button
-            type="button"
+    <section className="border-t border-border pt-8">
+      <h2 className="text-2xl font-bold">Senha</h2>
+
+      {!open ? (
+        <>
+          {done ? (
+            <Alert variant="success" className="mt-4">
+              <AlertDescription>
+                Senha salva. Os outros aparelhos foram desconectados.
+              </AlertDescription>
+            </Alert>
+          ) : (
+            <p className="mt-2 max-w-[60ch] text-base text-muted-foreground">
+              {hasPassword
+                ? 'Você usa esta senha para entrar com seu e-mail.'
+                : 'Você ainda não tem senha e entra pelo link que enviamos por e-mail. Se preferir, crie uma senha.'}
+            </p>
+          )}
+          <Button
+            variant="outline"
+            className="mt-4"
             onClick={() => {
               setDone(false);
               setOpen(true);
             }}
-            // px-2/-mr-2 mantém o texto alinhado à borda do card e amplia a
-            // área de toque; tap-target garante 40px de altura no celular.
-            className="tap-target px-2 -mr-2 text-[12px] text-accent hover:underline underline-offset-2"
           >
-            {hasPassword ? 'Alterar' : 'Definir senha'}
-          </button>
-        ) : (
-          <button
-            type="button"
-            onClick={() => {
-              reset();
-              setOpen(false);
-            }}
-            className="tap-target px-2 -mr-2 text-[12px] text-ink-muted hover:underline underline-offset-2"
-          >
-            Cancelar
-          </button>
-        )}
-      </div>
-
-      {!open ? (
-        done ? (
-          <div className="border-l-2 border-accent bg-accent/10 px-3 py-2.5 text-[13px] text-foreground">
-            Senha atualizada. Os outros aparelhos foram desconectados.
-          </div>
-        ) : (
-          <p className="text-[14px] text-ink-muted leading-[1.55]">
-            {hasPassword
-              ? 'Sua senha é usada pra entrar com e-mail. Alterar desconecta os outros aparelhos.'
-              : 'Você ainda não tem senha — entra pelo link mágico. Defina uma pra poder entrar direto com e-mail e senha.'}
-          </p>
-        )
+            {hasPassword ? 'Alterar senha' : 'Criar senha'}
+          </Button>
+        </>
       ) : (
-        <form onSubmit={handleSubmit} className="flex flex-col gap-4" noValidate>
+        <form
+          onSubmit={handleSubmit}
+          className="mt-4 flex max-w-[27rem] flex-col gap-5"
+          noValidate
+        >
           {hasPassword ? (
             <Field label="Senha atual" htmlFor="current-password">
               <Input
                 id="current-password"
                 type="password"
                 autoComplete="current-password"
-                placeholder="••••••••"
                 value={current}
                 onChange={(e) => setCurrent(e.target.value)}
                 disabled={change.isPending}
@@ -144,13 +131,12 @@ export function ChangePasswordSection({
           <Field
             label="Nova senha"
             htmlFor="new-password"
-            hint="Mínimo de 8 caracteres."
+            hint="Pelo menos 8 caracteres."
           >
             <Input
               id="new-password"
               type="password"
               autoComplete="new-password"
-              placeholder="••••••••"
               value={next}
               onChange={(e) => setNext(e.target.value)}
               disabled={change.isPending}
@@ -162,7 +148,6 @@ export function ChangePasswordSection({
               id="confirm-password"
               type="password"
               autoComplete="new-password"
-              placeholder="••••••••"
               value={confirm}
               onChange={(e) => setConfirm(e.target.value)}
               disabled={change.isPending}
@@ -170,24 +155,30 @@ export function ChangePasswordSection({
           </Field>
 
           {error ? (
-            <div className="border-l-2 border-destructive bg-destructive/10 px-3 py-2 text-[13px] text-foreground">
-              {error}
-            </div>
+            <Alert variant="destructive">
+              <AlertDescription>{error}</AlertDescription>
+            </Alert>
           ) : null}
 
-          <Button
-            type="submit"
-            variant="accent"
-            size="sm"
-            disabled={change.isPending}
-          >
-            {change.isPending ? 'Salvando…' : 'Salvar nova senha'}
-          </Button>
-
-          <p className="text-[11px] text-ink-dim">
-            Por segurança, as sessões abertas em outros aparelhos serão
-            encerradas.
+          <p className="text-[15px] text-muted-foreground">
+            Ao salvar, sua conta sai dos outros aparelhos.
           </p>
+
+          <div className="flex flex-col gap-2 sm:flex-row">
+            <Button type="submit" variant="accent" disabled={change.isPending}>
+              {change.isPending ? 'Salvando…' : 'Salvar senha'}
+            </Button>
+            <Button
+              type="button"
+              variant="ghost"
+              onClick={() => {
+                reset();
+                setOpen(false);
+              }}
+            >
+              Cancelar
+            </Button>
+          </div>
         </form>
       )}
     </section>

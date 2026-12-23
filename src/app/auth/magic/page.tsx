@@ -5,7 +5,8 @@ import { Suspense } from 'react';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { isAxiosError } from 'axios';
-import { BrandMark } from '@/components/brand-mark';
+import { AuthShell } from '@/components/auth-shell';
+import { Button } from '@/components/ui/button';
 import { useAuthControllerConsumeMagicLink } from '@/generated/api';
 import { saveSession } from '@/lib/auth';
 
@@ -22,7 +23,7 @@ function MagicInner() {
     if (triggered.current) return;
     triggered.current = true;
     if (!token) {
-      setError('Link incompleto. Solicite um novo do seu e-mail.');
+      setError('O link está incompleto. Peça um novo na tela de entrada.');
       return;
     }
     (async () => {
@@ -41,55 +42,30 @@ function MagicInner() {
         if (isAxiosError(err)) {
           const msg = (err.response?.data as { message?: string })?.message;
           if (/expired|invalid|already used/i.test(String(msg ?? ''))) {
-            setError('Link inválido ou já usado. Peça outro em /entrar.');
+            setError('Este link venceu ou já foi usado. Peça outro na tela de entrada.');
             return;
           }
         }
-        setError('Não foi possível autenticar agora. Tente de novo.');
+        setError('Algo deu errado ao conferir o link. Peça outro e tente de novo.');
       }
     })();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [token]);
 
   return (
-    // py-10 dá respiro em tela baixa: o bloco é centrado e sem ele o botão
-    // encosta na barra do navegador no celular.
-    <main className="min-h-dvh bg-ink-deep flex items-center justify-center px-6 py-10 text-foreground">
-      <div className="max-w-md w-full text-center">
-        <div className="flex justify-center mb-8">
-          <BrandMark size="md" />
-        </div>
-        {!error ? (
-          <>
-            <div className="font-mono text-[11px] tracking-[2px] uppercase text-accent mb-3">
-              ENTRANDO
-            </div>
-            <h1 className="font-display text-[36px] font-extrabold leading-[1] mb-3">
-              Validando seu link…
-            </h1>
-            <p className="text-ink-dim text-sm">
-              Em instantes você será redirecionado.
-            </p>
-          </>
-        ) : (
-          <>
-            <div className="font-mono text-[11px] tracking-[2px] uppercase text-destructive mb-3">
-              UPS
-            </div>
-            <h1 className="font-display text-[36px] font-extrabold leading-[1] mb-3">
-              Link inválido
-            </h1>
-            <p className="text-ink-dim text-sm mb-8">{error}</p>
-            <Link
-              href="/entrar"
-              className="inline-block bg-accent text-[#0A0A0F] px-6 py-3 rounded-[4px] font-mono text-[11px] tracking-[2px] uppercase"
-            >
-              Pedir outro link
-            </Link>
-          </>
-        )}
-      </div>
-    </main>
+    <AuthShell
+      title={error ? 'Não foi possível entrar' : 'Entrando…'}
+      subtitle={error ?? 'Estamos conferindo seu link. Leva só um instante.'}
+      footerText="Ainda não tem conta?"
+      footerLinkLabel="Criar conta"
+      footerLinkHref="/cadastro"
+    >
+      {error ? (
+        <Button asChild variant="accent" size="lg" full>
+          <Link href="/entrar">Pedir outro link</Link>
+        </Button>
+      ) : null}
+    </AuthShell>
   );
 }
 

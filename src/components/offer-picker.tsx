@@ -1,4 +1,5 @@
 'use client';
+import { Badge } from '@/components/ui/badge';
 import { cn } from '@/lib/utils';
 import { formatBRLFromCents } from '@/lib/format';
 
@@ -49,14 +50,12 @@ export function OfferPicker({
   combos,
   selectedComboId,
   onSelect,
-  meta,
   hideRemaining = false,
 }: {
   individual: IndividualOffer | null;
   combos: OfferOption[];
   selectedComboId: string | null;
   onSelect: (id: string | null) => void;
-  meta?: string;
   hideRemaining?: boolean;
 }) {
   /**
@@ -67,36 +66,27 @@ export function OfferPicker({
    * clica numa oferta que não existe mais.
    */
   const stockLabel = (available: number): string | null => {
-    if (available <= 0) return 'ESGOTADO';
+    if (available <= 0) return 'Esgotado';
     if (hideRemaining) return null;
     return `${available.toLocaleString('pt-BR')} disponíveis`;
   };
 
-  const hint = (...parts: (string | null)[]) => parts.filter(Boolean).join(' · ');
+  const hint = (...parts: (string | null)[]) => parts.filter(Boolean).join(', ');
 
   return (
-    <div className="bg-card border border-border rounded-[20px] p-6 md:p-7 mb-6">
-      <div className="flex flex-col items-start gap-1 sm:flex-row sm:items-center sm:justify-between mb-5 sm:gap-3">
-        <h3 className="font-display text-[22px] font-bold tracking-[-0.4px]">
-          Escolha seu ingresso
-        </h3>
-        {meta && (
-          <span className="text-xs text-ink-muted font-mono">{meta}</span>
-        )}
-      </div>
-
+    <section>
+      <h2 className="text-2xl font-bold">Escolha seu ingresso</h2>
       {combos.length > 0 && (
-        <p className="text-[13px] text-ink-muted -mt-2 mb-5">
-          Combos levam vários ingressos numa única compra, com preço menor por
-          pessoa — 1 combo por pedido. Você informa o nome de cada participante
-          no pagamento.
+        <p className="mt-2 max-w-[60ch] text-[15px] text-muted-foreground">
+          O combo reúne vários ingressos em uma compra só. É permitido 1 combo
+          por pedido, e você informa o nome de cada pessoa antes de pagar.
         </p>
       )}
 
       <div
         role="radiogroup"
         aria-label="Opções de ingresso"
-        className="flex flex-col gap-2"
+        className="mt-5 flex flex-col gap-3"
       >
         {individual && (
           <OfferRow
@@ -130,7 +120,7 @@ export function OfferPicker({
           />
         ))}
       </div>
-    </div>
+    </section>
   );
 }
 
@@ -139,7 +129,8 @@ export function OfferPicker({
  * herdar de graça o comportamento nativo: navegação por setas, um marcado por
  * grupo e leitura correta por leitor de tela.
  */
-function OfferRow({
+export function OfferRow({
+  name = 'ticket-offer',
   label,
   badge,
   hint,
@@ -148,11 +139,13 @@ function OfferRow({
   disabled = false,
   onSelect,
 }: {
+  name?: string;
   label: string;
   badge?: string;
-  /** Nulo/vazio quando não há nada a dizer — a linha some em vez de vir vazia. */
+  /** Nulo/vazio quando não há nada a dizer: a linha some em vez de vir vazia. */
   hint: string | null;
-  priceCents: number;
+  /** Nulo quando não há lote à venda e, portanto, não há preço. */
+  priceCents: number | null;
   checked: boolean;
   disabled?: boolean;
   onSelect: () => void;
@@ -160,48 +153,45 @@ function OfferRow({
   return (
     <label
       className={cn(
-        'flex items-center gap-2.5 sm:gap-3.5 px-3 sm:px-4 py-3.5 rounded-xl border transition-colors',
-        checked
-          ? 'border-accent bg-accent/[0.08]'
-          : 'border-border bg-transparent hover:border-foreground',
+        'flex items-center gap-3 rounded-lg border px-4 py-4 transition-colors sm:gap-4',
+        'has-focus-visible:ring-2 has-focus-visible:ring-ring has-focus-visible:ring-offset-2',
+        checked && !disabled
+          ? 'border-foreground bg-accent-soft ring-1 ring-foreground'
+          : 'border-border-strong',
         disabled
-          ? 'opacity-40 cursor-not-allowed hover:border-border'
-          : 'cursor-pointer',
+          ? 'cursor-not-allowed border-border bg-muted text-muted-foreground'
+          : 'cursor-pointer hover:border-foreground',
       )}
     >
       <input
         type="radio"
-        name="ticket-offer"
+        name={name}
         className="sr-only"
         checked={checked}
         disabled={disabled}
         onChange={onSelect}
       />
-      <div className="flex-1 min-w-0">
-        {/* `truncate` precisa estar no span do texto, não no container flex. */}
-        <div className="text-[15px] font-semibold flex items-center gap-2 min-w-0">
-          <span className="truncate min-w-0">{label}</span>
-          {badge && (
-            <span className="shrink-0 text-[10px] font-mono uppercase tracking-[1.5px] bg-accent/15 text-accent px-1.5 py-0.5 rounded-[3px]">
-              {badge}
-            </span>
-          )}
-        </div>
-        {hint && (
-          <div className="text-[11px] text-ink-muted font-mono mt-0.5">{hint}</div>
-        )}
-      </div>
-      <div className="font-display text-[18px] sm:text-[20px] font-bold tracking-[-0.4px] tabular-nums shrink-0">
-        {formatBRLFromCents(priceCents)}
-      </div>
-      <div
+      <span
+        aria-hidden
         className={cn(
-          'w-5 h-5 rounded-full border-2 grid place-items-center shrink-0',
-          checked ? 'border-accent' : 'border-border',
+          'grid size-5 shrink-0 place-items-center rounded-full border',
+          checked && !disabled ? 'border-foreground bg-foreground' : 'border-border-strong',
         )}
       >
-        {checked ? <div className="w-2 h-2 rounded-full bg-accent" /> : null}
-      </div>
+        {checked && !disabled ? <span className="size-2 rounded-full bg-accent" /> : null}
+      </span>
+      <span className="min-w-0 flex-1">
+        <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
+          <span className="text-[17px] font-semibold break-words">{label}</span>
+          {badge && <Badge variant="secondary">{badge}</Badge>}
+        </span>
+        {hint && <span className="mt-0.5 block text-sm text-muted-foreground">{hint}</span>}
+      </span>
+      {priceCents !== null && (
+        <span className="shrink-0 text-lg font-bold tabular-nums">
+          {formatBRLFromCents(priceCents)}
+        </span>
+      )}
     </label>
   );
 }

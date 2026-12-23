@@ -1,180 +1,178 @@
 import Link from 'next/link';
 import type { Metadata } from 'next';
-import { SiteHeader } from '@/components/site-header';
 import { SiteFooter } from '@/components/site-footer';
+import { SiteHeader } from '@/components/site-header';
 import { Button } from '@/components/ui/button';
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '@/components/ui/table';
+import { formatBRL } from '@/lib/format';
+
+const description =
+  'A taxa da Easy Ticket é de 2,5% sobre o preço do ingresso. Em um ingresso de R$ 100, são R$ 2,50. Veja quando ela aparece, como pagar e como receber o ingresso.';
 
 export const metadata: Metadata = {
-  title: 'Manifesto · Easy Ticket',
-  description:
-    'A taxa esconde a verdade. A gente acabou com isso. Conheça por que a Easy Ticket cobra 2,5% e mostra cada centavo antes do pagamento.',
+  title: 'Como funciona a taxa',
+  description,
+  alternates: { canonical: '/manifesto' },
+  openGraph: { title: 'Como funciona a taxa da Easy Ticket', description, url: '/manifesto' },
 };
 
-const PRINCIPLES = [
-  {
-    no: '01',
-    title: 'A taxa é o ingresso oculto.',
-    body: 'A maioria das plataformas cobra até 20% sem te avisar. A gente cobra 2,5% e mostra antes — porque preço justo só vale se ele aparece.',
-  },
-  {
-    no: '02',
-    title: 'O que vc vê é o que vc paga.',
-    body: 'Sem letrinha miúda. Sem "taxa de conveniência". Sem etapa surpresa no checkout. O preço final aparece desde o primeiro clique.',
-  },
-  {
-    no: '03',
-    title: 'Produtor não é vilão. É parceiro.',
-    body: 'Repassamos o que dá pra repassar. Cobramos o que precisamos pra manter o serviço de pé, sem inflar margem em cima da galera que faz o evento acontecer.',
-  },
-  {
-    no: '04',
-    title: 'Pix por padrão. PIX em segundos.',
-    body: 'Pagamento aprovado em ≤30s na maioria dos casos. Cartão à vista também rola. Mas o caminho rápido é o caminho honesto.',
-  },
-  {
-    no: '05',
-    title: 'Ingresso é bem público.',
-    body: 'Você pode transferir, presentear, devolver dentro das regras do produtor. Não é nosso, é seu. Nunca vamos te trancar dentro do app.',
-  },
-];
+const FEE_RATE = 0.025;
+const EXAMPLE_PRICES = [40, 80, 200];
 
-const NUMBERS = [
-  ['2,5%', 'taxa fixa, sempre visível'],
-  ['R$ 47M', 'já economizados em taxas'],
-  ['≤30s', 'aprovação média no Pix'],
-  ['0', 'pegadinhas no checkout'],
-];
-
-export default function ManifestoPage() {
+export default function ComoFuncionaATaxaPage() {
   return (
-    <div className="relative min-h-dvh overflow-hidden">
-      <div
-        aria-hidden
-        className="absolute -top-[200px] left-1/2 -translate-x-1/2 w-[800px] h-[800px] rounded-full pointer-events-none blur-[80px]"
-        style={{
-          background:
-            'radial-gradient(circle, rgba(209,255,77,0.14) 0%, rgba(255,61,138,0.08) 40%, transparent 70%)',
-        }}
-      />
-
+    <div className="flex min-h-dvh flex-col">
       <SiteHeader />
 
-      {/* HERO */}
-      <section className="relative z-[5] max-w-[1100px] mx-auto px-6 md:px-16 pt-16 md:pt-28 pb-16">
-        <div className="font-mono text-[11px] tracking-[2px] uppercase text-accent mb-5">
-          MANIFESTO · EDIÇÃO 01
-        </div>
-        <h1 className="font-display text-[56px] md:text-[120px] font-extrabold tracking-[-3px] md:tracking-[-5px] leading-[0.88]">
-          A taxa<br />
-          escondia<br />
-          <span className="italic font-medium">a verdade.</span><br />
-          <span className="text-accent">Acabou.</span>
-        </h1>
-        <p className="text-[18px] md:text-[22px] leading-[1.45] text-ink-muted max-w-[680px] mt-9">
-          Você paga R$ 190 num ingresso e leva R$ 228 no boleto. De onde veio
-          esse rombo? De uma taxa que nasceu pra não ser vista. A gente
-          construiu a Easy Ticket pra mudar isso — uma única vez, pra todo
-          mundo.
-        </p>
-      </section>
-
-      {/* NUMBERS BAR */}
-      <section className="relative z-[5] max-w-[1280px] mx-auto px-6 md:px-16 pb-20">
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-px bg-border rounded-[20px] overflow-hidden border border-border">
-          {NUMBERS.map(([n, l]) => (
-            <div key={l} className="bg-card p-4 sm:p-6 md:p-8">
-              <div className="font-display text-[26px] sm:text-[32px] md:text-[44px] font-extrabold tracking-[-1.5px] leading-none">
-                {n}
-              </div>
-              <div className="text-[12px] text-ink-muted mt-2 leading-snug">{l}</div>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      {/* PRINCIPLES */}
-      <section className="relative z-[5] max-w-[1100px] mx-auto px-6 md:px-16 pb-20">
-        <div className="font-mono text-[11px] tracking-[2px] uppercase text-ink-muted mb-4">
-          O QUE A GENTE ACREDITA
-        </div>
-        <h2 className="font-display text-[40px] md:text-[64px] font-bold tracking-[-2px] leading-[0.95] mb-14 max-w-[720px]">
-          Cinco princípios.<br />
-          <span className="italic font-medium">Zero asterisco.</span>
-        </h2>
-
-        <div className="flex flex-col">
-          {PRINCIPLES.map((p, i) => (
-            <article
-              key={p.no}
-              className={`grid md:grid-cols-[120px_1fr] gap-6 md:gap-12 py-10 md:py-12 ${
-                i > 0 ? 'border-t border-border' : ''
-              }`}
-            >
-              <div className="font-mono text-[14px] text-accent tracking-[1px]">
-                № {p.no}
-              </div>
-              <div>
-                <h3 className="font-display text-[28px] md:text-[40px] font-bold tracking-[-1px] leading-[1.05] mb-4">
-                  {p.title}
-                </h3>
-                <p className="text-[16px] md:text-[18px] text-ink-muted leading-[1.55] max-w-[640px]">
-                  {p.body}
-                </p>
-              </div>
-            </article>
-          ))}
-        </div>
-      </section>
-
-      {/* PULL QUOTE */}
-      <section className="relative z-[5] max-w-[1100px] mx-auto px-6 md:px-16 py-20">
-        <div className="bg-card border border-border rounded-[28px] p-8 md:p-16 relative overflow-hidden">
-          <div
-            aria-hidden
-            className="absolute -top-32 -right-32 w-[420px] h-[420px] rounded-full"
-            style={{
-              background:
-                'radial-gradient(circle, rgba(209,255,77,0.18), transparent 70%)',
-            }}
-          />
-          <div className="relative">
-            <div className="font-display text-[64px] md:text-[96px] leading-none text-accent mb-2">
-              “
-            </div>
-            <p className="font-display text-[28px] md:text-[44px] font-bold tracking-[-1.2px] leading-[1.1] max-w-[820px]">
-              Se a taxa é justa, ela não precisa se esconder.
+      <main>
+        <section className="bg-accent text-accent-foreground">
+          <div className="page-container py-10 sm:py-16">
+            <h1 className="font-poster text-[48px] leading-[0.94] sm:text-[72px]">
+              Como funciona a taxa
+            </h1>
+            <p className="mt-4 max-w-[60ch] text-lg sm:text-xl">
+              A Easy Ticket cobra 2,5% sobre o preço do ingresso. A conta é esta:
             </p>
-            <div className="font-mono text-[12px] text-ink-muted mt-6 tracking-[1px]">
-              — TIME EASY TICKET
-            </div>
+
+            {/* No celular é uma conta armada, com o total embaixo do traço; no
+                desktop a mesma conta corre em uma linha. */}
+            <dl className="mt-8 grid border-y-2 border-accent-foreground sm:mt-12 lg:grid-cols-[1fr_1fr_1.2fr]">
+              <SumPart label="Ingresso" value="R$ 100,00" />
+              <SumPart label="Taxa de 2,5%" sign="+" value="R$ 2,50" />
+              <SumPart label="Você paga" sign="=" value="R$ 102,50" total />
+            </dl>
+          </div>
+        </section>
+
+        <div className="page-container pb-4">
+          <Topic title="Em outros preços">
+            <Table className="max-w-xl text-base tabular-nums sm:text-[17px]">
+              <TableHeader>
+                <TableRow>
+                  <TableHead className="pl-0">Ingresso</TableHead>
+                  <TableHead className="text-right">Taxa</TableHead>
+                  <TableHead className="pr-0 text-right">Você paga</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {EXAMPLE_PRICES.map((price) => (
+                  <TableRow key={price}>
+                    <TableCell className="pl-0">{formatBRL(price)}</TableCell>
+                    <TableCell className="text-right">{formatBRL(price * FEE_RATE)}</TableCell>
+                    <TableCell className="pr-0 text-right font-semibold">
+                      {formatBRL(price * (1 + FEE_RATE))}
+                    </TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+            <p>
+              Se um evento tiver uma taxa diferente, a porcentagem dele aparece na página do evento.
+            </p>
+          </Topic>
+
+          <Topic title="Quando ela aparece">
+            <p>
+              Na página do evento, assim que você escolhe o ingresso: o preço, a taxa e o total
+              ficam em linhas separadas. A mesma conta aparece de novo na hora de pagar.
+            </p>
+            <p>
+              Em alguns eventos, a empresa que processa o pagamento também cobra uma taxa. Nesse
+              caso ela entra em uma linha própria, com o nome da empresa, na tela de pagamento.
+            </p>
+          </Topic>
+
+          <Topic title="Como pagar">
+            <p>
+              Todos os eventos aceitam Pix. Alguns aceitam também cartão de crédito, à vista. As
+              opções aparecem na tela de pagamento.
+            </p>
+            <p>
+              Em parte dos eventos, o Pix vai direto para quem organiza. O ingresso é liberado
+              quando essa pessoa confirma que recebeu.
+            </p>
+          </Topic>
+
+          <Topic title="Como receber o ingresso">
+            <p>
+              Com o pagamento confirmado, o ingresso fica em{' '}
+              <Link href="/meus-ingressos" className="font-medium underline underline-offset-4">
+                Meus ingressos
+              </Link>{' '}
+              e também vai para o seu e-mail. Na entrada, mostre o QR Code no celular. Se preferir,
+              baixe o PDF.
+            </p>
+          </Topic>
+
+          <Topic title="Como passar para outra pessoa">
+            <p>
+              Abra o ingresso na sua conta, toque em transferir e informe o e-mail ou o CPF de quem
+              vai receber. A pessoa precisa ter conta na Easy Ticket.
+            </p>
+            <p>
+              Ela recebe um ingresso novo, com outro QR Code, e o seu deixa de valer. A transferência
+              não pode ser desfeita.
+            </p>
+          </Topic>
+
+          <div className="flex flex-wrap gap-3 border-t border-border py-10 sm:py-14">
+            <Button asChild variant="accent" size="lg">
+              <Link href="/eventos">Ver eventos</Link>
+            </Button>
+            <Button asChild variant="outline" size="lg">
+              <Link href="/produtores">Quero vender ingressos</Link>
+            </Button>
           </div>
         </div>
-      </section>
-
-      {/* CTA */}
-      <section className="relative z-[5] max-w-[1100px] mx-auto px-6 md:px-16 pb-28 text-center">
-        <h2 className="font-display text-[36px] md:text-[56px] font-bold tracking-[-1.8px] leading-[0.95] mb-6">
-          Bora começar pelo<br />
-          <span className="text-accent">próximo show.</span>
-        </h2>
-        <p className="text-ink-muted text-[16px] mb-10 max-w-[520px] mx-auto">
-          Olha quem tá tocando esse mês — e vê a taxa cair na sua frente.
-        </p>
-        <div className="flex flex-wrap gap-3 justify-center">
-          <Link href="/eventos">
-            <Button variant="accent" size="lg">
-              Ver eventos →
-            </Button>
-          </Link>
-          <Link href="/produtores">
-            <Button variant="ghost" size="lg">
-              Sou produtor
-            </Button>
-          </Link>
-        </div>
-      </section>
+      </main>
 
       <SiteFooter />
     </div>
+  );
+}
+
+function SumPart({
+  label,
+  sign,
+  value,
+  total,
+}: {
+  label: string;
+  sign?: '+' | '=';
+  value: string;
+  total?: boolean;
+}) {
+  return (
+    <div
+      className={
+        total
+          ? 'flex items-baseline justify-between gap-4 border-t-2 border-accent-foreground py-4 lg:block lg:border-t-0 lg:py-7'
+          : 'flex items-baseline justify-between gap-4 py-3 lg:block lg:py-7'
+      }
+    >
+      <dt className={total ? 'text-[17px] font-bold sm:text-lg' : 'text-[17px] sm:text-lg'}>
+        {label}
+      </dt>
+      <dd className="flex items-baseline gap-3 font-poster text-[40px] leading-none whitespace-nowrap tabular-nums sm:text-[56px] lg:mt-3 lg:gap-4 lg:text-[76px]">
+        {sign && <span aria-hidden>{sign}</span>}
+        {value}
+      </dd>
+    </div>
+  );
+}
+
+function Topic({ title, children }: { title: string; children: React.ReactNode }) {
+  return (
+    <section className="grid gap-4 border-b border-border py-10 last-of-type:border-b-0 sm:py-14 lg:grid-cols-[1fr_2fr] lg:gap-16">
+      <h2 className="font-poster text-4xl leading-none">{title}</h2>
+      <div className="max-w-[62ch] space-y-4 text-[17px]">{children}</div>
+    </section>
   );
 }

@@ -15,17 +15,17 @@ export function Field({ label, hint, error, htmlFor, className, children }: Fiel
     <div className={cn('flex flex-col gap-1.5', className)}>
       <label
         htmlFor={htmlFor}
-        className="font-mono text-[11px] tracking-[1.5px] uppercase text-ink-muted"
+        className="text-[15px] font-medium leading-snug"
       >
         {label}
       </label>
       {children}
       {error ? (
-        <p className="font-mono text-[11px] tracking-[0.5px] text-destructive mt-0.5">
+        <p role="alert" className="text-sm text-destructive">
           {error}
         </p>
       ) : hint ? (
-        <p className="text-[12px] text-ink-dim leading-snug">{hint}</p>
+        <p className="text-sm text-muted-foreground">{hint}</p>
       ) : null}
     </div>
   );

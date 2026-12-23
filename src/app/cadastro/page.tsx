@@ -4,6 +4,7 @@ import * as React from 'react';
 import { useRouter } from 'next/navigation';
 import { isAxiosError } from 'axios';
 import { AuthShell } from '@/components/auth-shell';
+import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { Field } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
@@ -53,11 +54,11 @@ export default function CadastroPage() {
 
   function validate(): FieldErrors {
     const e: FieldErrors = {};
-    if (form.name.trim().length < 2) e.name = 'Nome muito curto.';
-    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(form.email)) e.email = 'E-mail inválido.';
-    if (onlyDigits(form.cpf).length !== 11) e.cpf = 'CPF deve ter 11 dígitos.';
-    if (onlyDigits(form.phone).length < 10) e.phone = 'Telefone incompleto.';
-    if (form.password.length < 8) e.password = 'Mínimo 8 caracteres.';
+    if (form.name.trim().length < 2) e.name = 'Digite seu nome completo.';
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(form.email)) e.email = 'Confira o e-mail. Exemplo: voce@exemplo.com';
+    if (onlyDigits(form.cpf).length !== 11) e.cpf = 'O CPF tem 11 números.';
+    if (onlyDigits(form.phone).length < 10) e.phone = 'Digite o DDD e o número.';
+    if (form.password.length < 8) e.password = 'Use pelo menos 8 caracteres.';
     return e;
   }
 
@@ -105,28 +106,13 @@ export default function CadastroPage() {
 
   return (
     <AuthShell
-      kicker="NOVO POR AQUI"
-      title={
-        <>
-          Crie sua<br />
-          <span className="text-accent">easy·</span>ticket<em className="italic">.</em>
-        </>
-      }
-      subtitle="Cadastro rápido. 2,5% de taxa fixa, do primeiro ao último ingresso — sem pegadinha."
+      title="Criar conta"
+      subtitle="Com a conta você compra ingressos e guarda o QR Code de entrada."
       footerText="Já tem conta?"
       footerLinkLabel="Entrar"
       footerLinkHref="/entrar"
     >
-      <div className="mb-8">
-        <div className="font-mono text-[11px] tracking-[2px] uppercase text-accent mb-3">
-          CADASTRO
-        </div>
-        <h2 className="font-display text-[40px] font-extrabold leading-[0.95] tracking-[-1.5px]">
-          Bora começar
-        </h2>
-      </div>
-
-      <form onSubmit={handleSubmit} className="flex flex-col gap-4" noValidate>
+      <form onSubmit={handleSubmit} className="flex flex-col gap-5" noValidate>
         <Field label="Nome completo" htmlFor="name" error={errors.name}>
           <Input
             id="name"
@@ -154,7 +140,7 @@ export default function CadastroPage() {
 
         {/* Duas colunas só a partir de sm: em 360px sobram ~118px por campo e
             a máscara de CPF/telefone (e os erros) não cabem. */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 sm:gap-3">
           <Field label="CPF" htmlFor="cpf" error={errors.cpf}>
             <Input
               id="cpf"
@@ -184,14 +170,13 @@ export default function CadastroPage() {
         <Field
           label="Senha"
           htmlFor="password"
-          hint="Mínimo 8 caracteres. Escolha algo que você vai lembrar."
+          hint="Pelo menos 8 caracteres."
           error={errors.password}
         >
           <Input
             id="password"
             type="password"
             autoComplete="new-password"
-            placeholder="••••••••"
             value={form.password}
             onChange={(e) => setField('password', e.target.value)}
             aria-invalid={Boolean(errors.password) || undefined}
@@ -200,19 +185,18 @@ export default function CadastroPage() {
         </Field>
 
         {errors.form ? (
-          <div className="border-l-2 border-destructive bg-destructive/10 px-3 py-2 text-[13px] text-foreground">
-            {errors.form}
-          </div>
+          <Alert variant="destructive">
+            <AlertDescription>{errors.form}</AlertDescription>
+          </Alert>
         ) : null}
 
-        <Button type="submit" variant="accent" size="lg" full disabled={loading} className="mt-2">
-          {loading ? 'Criando conta…' : 'Criar minha conta'}
+        <Button type="submit" variant="accent" size="lg" full disabled={loading}>
+          {loading ? 'Criando conta…' : 'Criar conta'}
         </Button>
 
-        <p className="text-[11px] text-ink-dim leading-relaxed text-center mt-1">
-          Ao criar sua conta, você concorda com os{' '}
-          <span className="underline">termos de uso</span> e a{' '}
-          <span className="underline">política de privacidade</span> da easy·ticket.
+        <p className="text-sm text-muted-foreground">
+          Ao criar sua conta, você concorda com os termos de uso e a política de privacidade da
+          Easy Ticket.
         </p>
       </form>
     </AuthShell>

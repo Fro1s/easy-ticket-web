@@ -1,5 +1,7 @@
 'use client';
-import { useEffect } from 'react';
+import { useEffect, useId } from 'react';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
 import { cn } from '@/lib/utils';
 
 export type AttendeeValue = { name: string; email: string };
@@ -40,6 +42,8 @@ export function AttendeesForm({
   defaultFirst?: AttendeeValue;
   requireEmail?: boolean;
 }) {
+  const formId = useId();
+
   useEffect(() => {
     if (value.length === expectedCount) return;
     const next: AttendeesValue = [];
@@ -59,55 +63,64 @@ export function AttendeesForm({
   };
 
   return (
-    <div className="space-y-3">
+    <div className="space-y-6">
       {value.map((a, i) => {
         const v = isValid(a, requireEmail);
         const showNameErr = !v.name && a.name.length > 0;
         const emailEmpty = !a.email;
-        const showEmailErr = requireEmail ? !v.email && (a.email.length > 0 || emailEmpty) : !v.email;
-        const emailMsg = requireEmail && emailEmpty ? 'Email obrigatório.' : 'Email inválido.';
+        // Campo ainda vazio é aviso, não erro: a lista não pode abrir toda em
+        // vermelho antes de a pessoa digitar qualquer coisa.
+        const showEmailErr = !v.email && !emailEmpty;
+        const nameMsgId = `${formId}-${i}-name-msg`;
+        const emailMsgId = `${formId}-${i}-email-msg`;
         return (
-          <div
-            key={i}
-            className="grid grid-cols-1 md:grid-cols-[40px_1fr_1fr] gap-2 items-start"
-          >
-            {/* o pt-2 só alinha com o input quando o grid tem colunas (md+) */}
-            <div className="font-mono text-xs text-ink-dim md:pt-2">#{i + 1}</div>
-            <div>
-              <input
-                aria-label={`Nome do ingresso ${i + 1}`}
-                value={a.name}
-                onChange={(e) => update(i, { name: e.target.value })}
-                placeholder="Nome do portador"
-                className={cn(
-                  // 16px no celular evita o auto-zoom do iOS; sm+ mantém o visual original
-                  'w-full bg-card/40 border border-border/50 rounded-[6px] px-3 py-2.5 sm:py-2 text-[16px] sm:text-sm',
-                  showNameErr && 'border-red-400/50',
+          <fieldset key={i} className="min-w-0">
+            <legend className="mb-3 text-base font-semibold">Ingresso {i + 1}</legend>
+            <div className="grid grid-cols-1 items-start gap-4 sm:grid-cols-2">
+              <div className="flex flex-col gap-1.5">
+                <Label htmlFor={`${formId}-${i}-name`}>Nome</Label>
+                <Input
+                  id={`${formId}-${i}-name`}
+                  aria-label={`Nome do ingresso ${i + 1}`}
+                  aria-invalid={showNameErr || undefined}
+                  aria-describedby={showNameErr ? nameMsgId : undefined}
+                  value={a.name}
+                  onChange={(e) => update(i, { name: e.target.value })}
+                />
+                {showNameErr && (
+                  <p id={nameMsgId} className="text-sm text-destructive">
+                    Escreva pelo menos 2 letras.
+                  </p>
                 )}
-              />
-              {showNameErr && (
-                <p className="text-[11px] text-red-300 mt-1">
-                  Nome inválido (mín. 2 caracteres).
-                </p>
-              )}
-            </div>
-            <div>
-              <input
-                aria-label={`Email do ingresso ${i + 1}`}
-                value={a.email}
-                onChange={(e) => update(i, { email: e.target.value })}
-                placeholder={requireEmail ? 'Email' : 'Email (opcional)'}
-                className={cn(
-                  // 16px no celular evita o auto-zoom do iOS; sm+ mantém o visual original
-                  'w-full bg-card/40 border border-border/50 rounded-[6px] px-3 py-2.5 sm:py-2 text-[16px] sm:text-sm',
-                  showEmailErr && 'border-red-400/50',
+              </div>
+              <div className="flex flex-col gap-1.5">
+                <Label htmlFor={`${formId}-${i}-email`}>
+                  {requireEmail ? 'E-mail' : 'E-mail (opcional)'}
+                </Label>
+                <Input
+                  id={`${formId}-${i}-email`}
+                  aria-label={`E-mail do ingresso ${i + 1}`}
+                  aria-invalid={showEmailErr || undefined}
+                  aria-describedby={!v.email ? emailMsgId : undefined}
+                  inputMode="email"
+                  autoCapitalize="none"
+                  value={a.email}
+                  onChange={(e) => update(i, { email: e.target.value })}
+                />
+                {!v.email && (
+                  <p
+                    id={emailMsgId}
+                    className={cn(
+                      'text-sm',
+                      showEmailErr ? 'text-destructive' : 'text-muted-foreground',
+                    )}
+                  >
+                    {showEmailErr ? 'E-mail inválido. Exemplo: nome@email.com' : 'E-mail obrigatório.'}
+                  </p>
                 )}
-              />
-              {showEmailErr && (
-                <p className="text-[11px] text-red-300 mt-1">{emailMsg}</p>
-              )}
+              </div>
             </div>
-          </div>
+          </fieldset>
         );
       })}
     </div>

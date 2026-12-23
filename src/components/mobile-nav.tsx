@@ -63,7 +63,7 @@ export function MobileNav({
         aria-expanded={open}
         aria-controls="mobile-nav-panel"
         aria-label={open ? 'Fechar menu' : 'Abrir menu'}
-        className="grid h-11 w-11 place-items-center rounded-[4px] border border-border text-foreground transition-colors hover:border-accent/60"
+        className="grid h-11 w-11 place-items-center rounded-lg border border-border-strong text-foreground transition-colors hover:bg-muted"
       >
         {open ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
       </button>
@@ -76,11 +76,11 @@ export function MobileNav({
             tabIndex={-1}
             aria-hidden="true"
             onClick={() => setOpen(false)}
-            className="fixed inset-0 z-40 cursor-default bg-black/40"
+            className="fixed inset-0 z-40 cursor-default bg-black/50"
           />
           <div
             id="mobile-nav-panel"
-            className="absolute inset-x-0 top-full z-50 border-b border-border bg-card shadow-[0_20px_60px_rgba(0,0,0,0.4)]"
+            className="absolute inset-x-0 top-full z-50 border-b border-border bg-background text-foreground"
           >
             {/* Fecha em qualquer link do painel, inclusive os passados via
                 children — navegar sem fechar deixaria o painel cobrindo a
@@ -100,10 +100,8 @@ export function MobileNav({
                     href={link.href}
                     aria-current={active ? 'page' : undefined}
                     className={cn(
-                      'flex min-h-11 items-center gap-3 rounded-[4px] px-4 text-[15px] font-medium transition-colors',
-                      active
-                        ? 'bg-elevated text-foreground'
-                        : 'text-ink-muted hover:bg-elevated/50 hover:text-foreground',
+                      'flex min-h-12 items-center gap-3 rounded-lg px-4 text-base font-medium transition-colors',
+                      active ? 'bg-muted' : 'hover:bg-muted',
                     )}
                   >
                     {Icon && <Icon className="h-4 w-4 shrink-0" />}
