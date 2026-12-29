@@ -39,7 +39,7 @@ export default function HomePage() {
       <SiteHeader />
 
       <main>
-        <section className="bg-accent text-accent-foreground">
+        <section className="light bg-accent text-accent-foreground">
           <div className="page-container grid items-center gap-10 py-10 sm:py-14 lg:grid-cols-[minmax(0,1fr)_22rem] lg:gap-16 lg:py-20">
             <div>
               <h1 className="font-poster text-[56px] leading-[0.92] sm:text-[84px] lg:text-[104px]">
@@ -129,7 +129,7 @@ export default function HomePage() {
           </div>
         </section>
 
-        <section className="dark bg-background text-foreground">
+        <section className="dark bg-background text-foreground dark:bg-card">
           <div className="page-container flex flex-col gap-6 py-12 sm:flex-row sm:items-center sm:justify-between">
             <div>
               <h2 className="font-poster text-4xl leading-none">Você organiza eventos?</h2>

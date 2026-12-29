@@ -4,6 +4,7 @@ import * as React from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { Menu, X } from 'lucide-react';
+import { ThemeOptions } from '@/components/theme-switcher';
 import { cn } from '@/lib/utils';
 
 export type MobileNavLink = {
@@ -111,6 +112,7 @@ export function MobileNav({
               })}
               {children}
             </nav>
+            <ThemeOptions className="border-t border-border p-4" />
           </div>
         </>
       )}

@@ -11,8 +11,10 @@
  * funciona como FUNDO (com texto preto por cima): em texto sobre branco ele é
  * ilegível. Para texto colorido use `success`, `warning` ou `destructive`.
  *
- * `.dark` existe para a portaria, usada à noite na entrada do evento. Aplique a
- * classe no contêiner junto com `bg-background text-foreground`.
+ * O tema é escolhido pela pessoa (next-themes põe `light` ou `dark` no <html>).
+ * As mesmas classes fixam um trecho, seja qual for o tema: `dark` na portaria e
+ * nas faixas pretas, `light` em toda faixa de fundo limão ou vermelho. Aplique
+ * junto com a cor de fundo e a cor do texto.
  *
  * Guia completo em docs/design-system.md.
  */
@@ -53,7 +55,8 @@
   --radius-xl: 12px;
 }
 
-:root {
+:root,
+.light {
   --background: #ffffff;
   --foreground: #111111;
   --card: #ffffff;
@@ -72,6 +75,7 @@
   --warning-soft: #fff5dc;
   --border: #e3e3e0;
   --border-strong: #8f8f8a;
+  color-scheme: light;
 }
 
 .dark {
@@ -99,7 +103,6 @@
   }
 
   html {
-    color-scheme: light;
     /* iOS infla o texto ao girar para paisagem sem isto. */
     -webkit-text-size-adjust: 100%;
   }

@@ -178,7 +178,7 @@ export function OfferRow({
           checked && !disabled ? 'border-foreground bg-foreground' : 'border-border-strong',
         )}
       >
-        {checked && !disabled ? <span className="size-2 rounded-full bg-accent" /> : null}
+        {checked && !disabled ? <span className="size-2 rounded-full bg-accent dark:bg-background" /> : null}
       </span>
       <span className="min-w-0 flex-1">
         <span className="flex flex-wrap items-center gap-x-2 gap-y-1">

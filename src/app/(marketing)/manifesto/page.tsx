@@ -32,7 +32,7 @@ export default function ComoFuncionaATaxaPage() {
       <SiteHeader />
 
       <main>
-        <section className="bg-accent text-accent-foreground">
+        <section className="light bg-accent text-accent-foreground">
           <div className="page-container py-10 sm:py-16">
             <h1 className="font-poster text-[48px] leading-[0.94] sm:text-[72px]">
               Como funciona a taxa

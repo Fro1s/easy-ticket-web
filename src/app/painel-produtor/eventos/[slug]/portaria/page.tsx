@@ -90,7 +90,7 @@ function denialReason(feedback: FeedbackKind): string | null {
  * Resposta da leitura. Ocupa todo o espaço abaixo da câmera para ser entendida
  * de relance: cor, ícone e frase dizem sempre a mesma coisa.
  *
- * A recusa fica FORA de `.dark` de propósito: lá o `destructive` é um rosa claro
+ * A recusa usa `.light` de propósito: no escuro o `destructive` é um rosa claro
  * para texto, e aqui ele precisa ser o vermelho forte de fundo.
  */
 function FeedbackPanel({
@@ -126,7 +126,7 @@ function FeedbackPanel({
 
   if (reason) {
     return (
-      <div className={cn(base, 'bg-destructive text-white')}>
+      <div className={cn(base, 'light bg-destructive text-white')}>
         <CircleX className="size-16" strokeWidth={2.5} aria-hidden />
         <p className="mt-2 text-5xl leading-none font-extrabold">Não liberar</p>
         <p className="mt-4 max-w-[22ch] text-2xl leading-tight font-semibold">{reason}</p>
@@ -681,8 +681,7 @@ export default function PortariaPage() {
     <RoleGate allow={['PRODUCER', 'ADMIN']}>
       {() => (
         <div
-          // `.dark` fica em cada faixa, não aqui: a recusa precisa do vermelho
-          // forte do tema claro (ver FeedbackPanel).
+          // `.dark` fica em cada faixa: a portaria é escura nos dois temas.
           className="flex min-h-dvh flex-col"
           onClick={primeAudio}
         >

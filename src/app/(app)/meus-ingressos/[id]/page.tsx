@@ -230,7 +230,8 @@ function TicketObject({ ticket }: { ticket: MyTicketItem }) {
             )}
           </div>
         )}
-        <div className={cn('bg-white', !isValid && 'opacity-25')}>
+        {/* No escuro o QR precisa da própria margem branca para o leitor achar as bordas. */}
+        <div className={cn('bg-white dark:rounded-lg dark:p-7', !isValid && 'opacity-25')}>
           <QRCodeSVG
             value={ticket.qrToken}
             size={360}

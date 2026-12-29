@@ -16,8 +16,10 @@ para ler. A cor das páginas vem dos cartazes dos eventos.
 | `border` / `border-strong` | divisória / contorno de campo e controle |
 
 Nunca use `text-accent`: limão sobre branco não dá para ler. Item selecionado
-usa borda `foreground`. `.dark` (com `bg-background text-foreground` no mesmo
-elemento) serve ao cabeçalho do painel e à portaria, usada à noite.
+usa borda `foreground`. A pessoa escolhe o tema (claro, escuro ou
+automático) no topo ou no menu do celular. Duas classes fixam um trecho nos dois
+temas: `dark` no cabeçalho do painel, na portaria e nas faixas pretas, e `light`
+em toda faixa de fundo limão. QR Code fica sempre em fundo branco com margem.
 
 ## Texto
 

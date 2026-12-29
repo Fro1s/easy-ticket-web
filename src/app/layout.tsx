@@ -1,5 +1,4 @@
 import type { Metadata, Viewport } from 'next';
-import { Toaster } from 'sonner';
 import { Providers } from '@/components/providers';
 import { SITE_URL } from '@/lib/seo';
 import { archivo } from './fonts';
@@ -34,8 +33,11 @@ export const viewport: Viewport = {
   width: 'device-width',
   initialScale: 1,
   viewportFit: 'cover',
-  themeColor: '#FFFFFF',
-  colorScheme: 'light',
+  themeColor: [
+    { media: '(prefers-color-scheme: light)', color: '#FFFFFF' },
+    { media: '(prefers-color-scheme: dark)', color: '#111111' },
+  ],
+  colorScheme: 'light dark',
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
@@ -43,10 +45,11 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html
       lang="pt-BR"
       className={archivo.variable}
+      // O next-themes escreve a classe do tema antes de o React assumir a página.
+      suppressHydrationWarning
     >
       <body>
         <Providers>{children}</Providers>
-        <Toaster richColors position="top-center" theme="light" />
       </body>
     </html>
   );

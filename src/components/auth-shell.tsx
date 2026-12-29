@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { BrandMark } from './brand-mark';
+import { ThemeMenu } from './theme-switcher';
 
 interface AuthShellProps {
   title: string;
@@ -21,9 +22,10 @@ export function AuthShell({
 }: AuthShellProps) {
   return (
     <div className="flex min-h-dvh flex-col">
-      <header className="bg-accent text-accent-foreground">
-        <div className="page-container flex h-17 items-center">
+      <header className="light bg-accent text-accent-foreground">
+        <div className="page-container flex h-17 items-center justify-between">
           <BrandMark className="[&>span]:bg-foreground [&>span]:text-accent" />
+          <ThemeMenu className="hover:bg-accent-strong" />
         </div>
       </header>
       <main className="mx-auto flex w-full max-w-[27rem] flex-1 flex-col px-4 py-10 sm:py-16">

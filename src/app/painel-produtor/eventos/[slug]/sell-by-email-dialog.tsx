@@ -347,7 +347,7 @@ function SaleResult({
       {result.pixCopyPaste && (
         <div className="flex flex-col items-center gap-4 rounded-xl border border-border p-5 text-center">
           <p className="text-base font-semibold">Mostre este QR Code Pix para o comprador</p>
-          <div className="bg-white p-2">
+          <div className="rounded-lg bg-white p-4">
             <QRCodeSVG
               value={result.pixCopyPaste}
               size={200}

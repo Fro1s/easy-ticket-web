@@ -5,6 +5,7 @@ import { usePathname } from 'next/navigation';
 import { AccountMenu } from '@/components/account-menu';
 import { BrandMark } from '@/components/brand-mark';
 import { MobileNav } from '@/components/mobile-nav';
+import { ThemeMenu } from '@/components/theme-switcher';
 import { useAuth } from '@/lib/auth';
 import { cn } from '@/lib/utils';
 
@@ -24,7 +25,8 @@ const ADMIN_LINKS: LinkDef[] = [
 
 /**
  * Cabeçalho das áreas de trabalho. É preto de propósito: quem vende também
- * compra, e a cor diz na hora se a pessoa está na loja ou no painel.
+ * compra, e a cor diz na hora se a pessoa está na loja ou no painel. No tema
+ * escuro a barra fica um tom acima do fundo pelo mesmo motivo.
  */
 export function ProducerHeader({ scope = 'producer' }: { scope?: 'producer' | 'admin' }) {
   const { user } = useAuth();
@@ -34,7 +36,7 @@ export function ProducerHeader({ scope = 'producer' }: { scope?: 'producer' | 'a
   const links = user ? allLinks.filter((l) => l.roles.includes(user.role as LinkRole)) : allLinks;
 
   return (
-    <header className="dark relative z-30 bg-background text-foreground">
+    <header className="dark relative z-30 bg-background text-foreground dark:bg-card">
       <div className="page-container flex h-17 items-center justify-between gap-3">
         <div className="flex min-w-0 items-center gap-3 md:gap-8">
           <MobileNav links={links}>
@@ -74,6 +76,7 @@ export function ProducerHeader({ scope = 'producer' }: { scope?: 'producer' | 'a
           <Link href="/" className="hidden text-[15px] underline-offset-4 hover:underline md:block">
             Ir para a loja
           </Link>
+          <ThemeMenu className="hidden md:grid" />
           <AccountMenu />
         </div>
       </div>

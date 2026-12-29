@@ -5,6 +5,7 @@ import { usePathname } from 'next/navigation';
 import { AccountMenu } from '@/components/account-menu';
 import { BrandMark } from '@/components/brand-mark';
 import { MobileNav } from '@/components/mobile-nav';
+import { ThemeMenu } from '@/components/theme-switcher';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useAuth } from '@/lib/auth';
@@ -59,6 +60,7 @@ export function SiteHeader() {
         </div>
 
         <div className="flex shrink-0 items-center gap-2">
+          <ThemeMenu className="hidden md:grid" />
           {!ready ? (
             <Skeleton className="h-10 w-24" />
           ) : user ? (

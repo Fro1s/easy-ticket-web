@@ -61,7 +61,7 @@ export default function ProdutoresPage() {
       <SiteHeader />
 
       <main>
-        <section className="bg-accent text-accent-foreground">
+        <section className="light bg-accent text-accent-foreground">
           <div className="page-container pt-10 pb-8 sm:pt-16 sm:pb-10">
             <h1 className="font-poster max-w-[15ch] text-[56px] leading-[0.92] sm:text-[88px] lg:text-[112px]">
               Venda os ingressos do seu evento
@@ -91,7 +91,7 @@ export default function ProdutoresPage() {
         <FeatureGroup title="Monte a venda do seu jeito" items={SETUP} />
         <FeatureGroup title="Acompanhe cada pedido" items={SELLING} className="border-t border-border" />
 
-        <section className="dark bg-background text-foreground">
+        <section className="dark bg-background text-foreground dark:bg-card">
           <div className="page-container grid gap-8 py-14 sm:py-20 lg:grid-cols-2 lg:gap-16">
             <h2 className="font-poster text-[44px] leading-[0.95] sm:text-[64px]">
               A portaria funciona até sem internet
