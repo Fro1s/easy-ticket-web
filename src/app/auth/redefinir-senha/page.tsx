@@ -6,6 +6,7 @@ import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { isAxiosError } from 'axios';
 import { AuthShell } from '@/components/auth-shell';
+import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { Field } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
@@ -68,71 +69,33 @@ function RedefinirSenhaInner() {
   if (linkDead) {
     return (
       <AuthShell
-        kicker="RECUPERAR ACESSO"
-        title={
-          <>
-            Link expirado<span className="text-accent">.</span>
-            <br />
-            Pede outro<em className="italic">.</em>
-          </>
-        }
-        subtitle="Links de recuperação valem 30 minutos e só podem ser usados uma vez."
+        title="Este link não vale mais"
+        subtitle="Ele venceu, já foi usado ou veio incompleto. O link de senha vale por 30 minutos e funciona uma vez."
         footerText="Lembrou a senha?"
         footerLinkLabel="Entrar"
         footerLinkHref="/entrar"
       >
-        <div className="mb-10">
-          <div className="font-mono text-[11px] tracking-[2px] uppercase text-destructive mb-3">
-            LINK INVÁLIDO
-          </div>
-          <h2 className="font-display text-[44px] font-extrabold leading-[0.95] tracking-[-1.5px]">
-            Esse link não vale mais
-          </h2>
-        </div>
-        <p className="text-[14px] text-ink-muted leading-[1.55] mb-6">
-          Ele pode ter expirado, já ter sido usado ou ter vindo incompleto.
-          Peça um novo — leva alguns segundos.
-        </p>
-        <Link href="/auth/esqueci-senha">
-          <Button variant="accent" size="lg" full>
-            Pedir um novo link
-          </Button>
-        </Link>
+        <Button asChild variant="accent" size="lg" full>
+          <Link href="/auth/esqueci-senha">Pedir um novo link</Link>
+        </Button>
       </AuthShell>
     );
   }
 
   return (
     <AuthShell
-      kicker="RECUPERAR ACESSO"
-      title={
-        <>
-          Senha nova<span className="text-accent">.</span>
-          <br />
-          Conta de volta<em className="italic">.</em>
-        </>
-      }
-      subtitle="Escolha uma senha nova. Ao salvar, desconectamos qualquer outro dispositivo."
+      title="Criar senha nova"
+      subtitle="Ao salvar, sua conta sai dos outros aparelhos."
       footerText="Lembrou a senha?"
       footerLinkLabel="Entrar"
       footerLinkHref="/entrar"
     >
-      <div className="mb-10">
-        <div className="font-mono text-[11px] tracking-[2px] uppercase text-accent mb-3">
-          NOVA SENHA
-        </div>
-        <h2 className="font-display text-[44px] font-extrabold leading-[0.95] tracking-[-1.5px]">
-          Criar nova senha
-        </h2>
-      </div>
-
       <form onSubmit={handleSubmit} className="flex flex-col gap-5" noValidate>
-        <Field label="Nova senha" htmlFor="password" hint="Mínimo de 8 caracteres.">
+        <Field label="Nova senha" htmlFor="password" hint="Pelo menos 8 caracteres.">
           <Input
             id="password"
             type="password"
             autoComplete="new-password"
-            placeholder="••••••••"
             value={password}
             onChange={(e) => setPassword(e.target.value)}
             aria-invalid={Boolean(error) || undefined}
@@ -145,7 +108,6 @@ function RedefinirSenhaInner() {
             id="confirm"
             type="password"
             autoComplete="new-password"
-            placeholder="••••••••"
             value={confirm}
             onChange={(e) => setConfirm(e.target.value)}
             aria-invalid={Boolean(error) || undefined}
@@ -154,9 +116,9 @@ function RedefinirSenhaInner() {
         </Field>
 
         {error ? (
-          <div className="border-l-2 border-destructive bg-destructive/10 px-3 py-2 text-[13px] text-foreground">
-            {error}
-          </div>
+          <Alert variant="destructive">
+            <AlertDescription>{error}</AlertDescription>
+          </Alert>
         ) : null}
 
         <Button
@@ -168,10 +130,6 @@ function RedefinirSenhaInner() {
         >
           {reset.isPending ? 'Salvando…' : 'Salvar e entrar'}
         </Button>
-
-        <p className="text-[11px] text-ink-dim text-center -mt-2">
-          Por segurança, as sessões abertas em outros aparelhos serão encerradas.
-        </p>
       </form>
     </AuthShell>
   );

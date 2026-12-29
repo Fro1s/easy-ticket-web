@@ -1,10 +1,11 @@
 import { ImageResponse } from 'next/og';
+import { OG_ACCENT, OG_INK, OgBrand, ogFonts } from '@/lib/og-brand';
 
 export const size = { width: 1200, height: 630 };
 export const contentType = 'image/png';
-export const alt = 'Easy Ticket — Menor taxa do Brasil';
+export const alt = 'Easy Ticket: ingressos com taxa de 2,5%';
 
-export default function OgImage() {
+export default async function OgImage() {
   return new ImageResponse(
     (
       <div
@@ -13,20 +14,19 @@ export default function OgImage() {
           height: '100%',
           display: 'flex',
           flexDirection: 'column',
-          alignItems: 'flex-start',
-          justifyContent: 'center',
-          background: '#0A0A0F',
-          padding: 80,
+          justifyContent: 'space-between',
+          background: OG_ACCENT,
+          color: OG_INK,
+          padding: '64px 72px',
+          fontFamily: 'Archivo',
         }}
       >
-        <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-          <span style={{ fontSize: 84, fontWeight: 800, fontStyle: 'italic', color: '#fff' }}>easy</span>
-          <div style={{ width: 18, height: 18, borderRadius: 18, background: '#D1FF4D' }} />
-          <span style={{ fontSize: 84, fontWeight: 500, color: '#fff' }}>ticket</span>
+        <OgBrand fontSize={64} onAccent />
+        <div style={{ display: 'flex', fontSize: 184, lineHeight: 0.92, letterSpacing: -2 }}>
+          Ingressos com taxa de 2,5%
         </div>
-        <span style={{ marginTop: 24, fontSize: 40, color: '#D1FF4D' }}>Menor taxa do Brasil</span>
       </div>
     ),
-    { ...size },
+    { ...size, fonts: await ogFonts() },
   );
 }

@@ -3,31 +3,29 @@
 import * as React from 'react';
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
-import { SiteHeader } from '@/components/site-header';
-import { SiteFooter } from '@/components/site-footer';
-import { Button } from '@/components/ui/button';
+import { isAxiosError } from 'axios';
+import { CalendarPlus, Check, ChevronRight, Download, Share2 } from 'lucide-react';
+import { EmptyState } from '@/components/empty-state';
 import { RequireAuth } from '@/components/require-auth';
+import { SiteFooter } from '@/components/site-footer';
+import { SiteHeader } from '@/components/site-header';
+import { Button } from '@/components/ui/button';
+import { Skeleton } from '@/components/ui/skeleton';
 import {
   useOrdersControllerFindOne,
   useMeControllerTickets,
   useMeControllerProfile,
 } from '@/generated/api';
-import { formatBRLFromCents, formatEventDate, formatTime } from '@/lib/format';
+import { formatBRLFromCents, formatEventDateLong, formatTime } from '@/lib/format';
+import { ORDER_STATUS_PT, tr } from '@/lib/i18n';
 import { buildIcs, downloadIcs } from '@/lib/ics';
-import { downloadOrderTicketsPdf } from '@/lib/ticket-pdf';
 import { posterStyle } from '@/lib/poster';
 import { ticketLabel } from '@/lib/sector-label';
+import { downloadOrderTicketsPdf } from '@/lib/ticket-pdf';
 
 export default function SuccessPage() {
   return (
-    <div className="relative min-h-dvh overflow-hidden">
-      <div
-        aria-hidden
-        className="absolute -top-[300px] left-1/2 -translate-x-1/2 w-[1000px] h-[600px] pointer-events-none blur-[80px]"
-        style={{
-          background: 'radial-gradient(ellipse, rgba(209,255,77,0.20) 0%, transparent 70%)',
-        }}
-      />
+    <div className="flex min-h-dvh flex-col">
       <SiteHeader />
       <RequireAuth>{(user) => <SuccessContent name={user.name ?? user.email} />}</RequireAuth>
       <SiteFooter />
@@ -48,333 +46,226 @@ function SuccessContent({ name }: { name: string }) {
   const [shareState, setShareState] = React.useState<'idle' | 'copied' | 'error'>('idle');
 
   if (!order) {
+    if (orderQuery.isError) {
+      const status = isAxiosError(orderQuery.error) ? orderQuery.error.response?.status : undefined;
+      const missing = status === 404 || status === 403;
+      return (
+        <main className="page-container py-8 sm:py-12">
+          <EmptyState
+            title={missing ? 'Pedido não encontrado' : 'Não foi possível abrir o pedido'}
+            description={
+              missing
+                ? 'O link pode estar errado, ou o pedido foi feito com outra conta.'
+                : 'Confira sua conexão e tente de novo.'
+            }
+            action={
+              missing ? (
+                <Button asChild>
+                  <Link href="/meus-ingressos">Ver meus ingressos</Link>
+                </Button>
+              ) : (
+                <Button onClick={() => orderQuery.refetch()}>Tentar de novo</Button>
+              )
+            }
+          />
+        </main>
+      );
+    }
     return (
-      <div className="max-w-[900px] mx-auto px-6 md:px-16 py-16">
-        <div className="h-[520px] bg-card border border-border rounded-[24px] animate-pulse" />
-      </div>
+      <main
+        className="page-container py-8 sm:py-12"
+        aria-busy="true"
+        aria-label="Carregando pedido"
+      >
+        <Skeleton className="h-14 w-3/4" />
+        <Skeleton className="mt-4 h-6 w-1/2" />
+        <Skeleton className="mt-8 h-80 max-w-[52rem] rounded-xl" />
+      </main>
     );
   }
 
   if (order.status !== 'PAID') {
     return (
-      <div className="max-w-[600px] mx-auto px-6 py-24 text-center">
-        <div className="font-display text-3xl font-bold mb-3">
-          Pagamento ainda não confirmado
-        </div>
-        <p className="text-ink-muted mb-8">
-          Este pedido aparece como <b>{order.status}</b>. Volte pro checkout pra continuar.
-        </p>
-        <Link href={`/checkout/${orderId}`}>
-          <Button variant="accent">Voltar ao pagamento</Button>
-        </Link>
-      </div>
+      <main className="page-container py-8 sm:py-12">
+        <EmptyState
+          title="O pagamento ainda não foi confirmado"
+          description={`Situação do pedido: ${tr(ORDER_STATUS_PT, order.status).toLowerCase()}.`}
+          action={
+            <Button asChild variant="accent">
+              <Link href={`/checkout/${orderId}`}>Voltar ao pagamento</Link>
+            </Button>
+          }
+        />
+      </main>
     );
   }
 
   const firstName = name.split(' ')[0];
   const shortOrderId = `ET-${orderId.slice(-8).toUpperCase()}`;
+  const hasTickets = orderTickets.length > 0;
+  const hasGuests = order.items.some((i) => (i.attendees ?? []).length > 0);
+
+  function addToCalendar() {
+    const t = orderTickets[0];
+    if (!t) return;
+    const ics = buildIcs({
+      uid: `easy-ticket-${orderId}@easy-ticket.com.br`,
+      title: t.event.title,
+      description: `Ingresso: ${ticketLabel(t.batchName, t.sector.name)}. Portões abrem às ${formatTime(t.event.doorsAt)}. Pedido ${shortOrderId}.`,
+      location: `${t.event.venueName}, ${t.event.venueCity} - ${t.event.venueState}`,
+      startsAt: t.event.startsAt,
+      endsAt: new Date(new Date(t.event.startsAt).getTime() + 4 * 60 * 60_000).toISOString(),
+    });
+    const slug = (t.event.slug || 'evento').replace(/[^a-z0-9-]/gi, '-');
+    downloadIcs(`easy-ticket-${slug}.ics`, ics);
+  }
+
+  async function inviteFriends() {
+    if (!referralCode) return;
+    const t = orderTickets[0];
+    const origin = typeof window !== 'undefined' ? window.location.origin : '';
+    const url = `${origin}/?ref=${encodeURIComponent(referralCode)}`;
+    const text = t
+      ? `Vou em ${t.event.title}. Compre seu ingresso no Easy Ticket: ${url}`
+      : `Compre ingressos no Easy Ticket: ${url}`;
+    try {
+      if (typeof navigator !== 'undefined' && navigator.share) {
+        await navigator.share({
+          title: 'Easy Ticket',
+          text,
+          url,
+        });
+        setShareState('idle');
+        return;
+      }
+      await navigator.clipboard.writeText(url);
+      setShareState('copied');
+      setTimeout(() => setShareState('idle'), 2500);
+    } catch (err) {
+      if ((err as Error).name === 'AbortError') return;
+      setShareState('error');
+      setTimeout(() => setShareState('idle'), 2500);
+    }
+  }
 
   return (
-    <section className="relative z-[5] max-w-[1100px] mx-auto px-6 md:px-16 py-12 md:py-16">
-      {/* success banner */}
-      <div className="text-center mb-10">
-        <div className="w-16 h-16 rounded-full bg-accent grid place-items-center mx-auto mb-5">
-          <CheckIcon className="w-8 h-8 text-accent-foreground" />
-        </div>
-        <h1 className="font-display text-[52px] md:text-[72px] font-extrabold tracking-[-2px] leading-[0.95]">
-          Bora!
-        </h1>
-        <p className="text-[17px] text-ink-muted mt-3">
-          Seus ingressos estão no app e no seu e-mail. Nos vemos no show, {firstName}.
+    <main className="page-container py-8 sm:py-14">
+      <div className="max-w-[52rem]">
+        <h1 className="font-poster text-5xl leading-[0.95] sm:text-6xl">Compra confirmada</h1>
+        <p className="mt-4 max-w-[52ch] text-[17px]">
+          {firstName}, na entrada do evento mostre o QR Code de cada ingresso. Eles ficam em Meus
+          ingressos e também vão por e-mail
+          {hasGuests ? ', cada um para o endereço que você informou' : ''}.
         </p>
-        <div className="font-mono text-[11px] text-ink-dim mt-3 tracking-[1px]">
-          PEDIDO {shortOrderId}
-        </div>
-      </div>
+        <Button asChild variant="accent" size="lg" className="mt-6 w-full sm:w-auto">
+          <Link href="/meus-ingressos">Ver meus ingressos</Link>
+        </Button>
 
-      {/* Tickets list */}
-      <div className="flex flex-col gap-4 mb-10">
-        {orderTickets.length === 0 ? (
-          <div className="bg-card border border-border rounded-[20px] p-8 text-center">
-            <div className="font-display text-xl font-bold mb-2">Gerando seus ingressos…</div>
-            <p className="text-ink-muted text-sm mb-5">
-              Isso leva só alguns segundos. Atualize a página se não aparecer em breve.
-            </p>
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={() => window.location.reload()}
-            >
-              Atualizar
-            </Button>
-          </div>
-        ) : (
-          orderTickets.map((t, i) => (
-            <TicketStub
-              key={t.id}
-              index={i + 1}
-              total={orderTickets.length}
-              artist={t.event.artist}
-              title={t.event.title}
-              venueName={t.event.venueName}
-              venueCity={t.event.venueCity}
-              startsAt={t.event.startsAt}
-              doorsAt={t.event.doorsAt}
-              sectorName={ticketLabel(t.batchName, t.sector.name)}
-              shortCode={t.shortCode}
-              posterUrl={t.event.posterUrl}
-              ticketId={t.id}
+        <section
+          aria-labelledby="order-event"
+          className="mt-10 rounded-xl border border-foreground"
+        >
+          <div className="flex gap-4 p-5 sm:gap-6 sm:p-6">
+            <div
+              className="aspect-[3/4] w-20 shrink-0 self-start rounded-md border border-foreground/10 sm:w-28"
+              style={posterStyle(order.event.posterUrl)}
             />
-          ))
-        )}
-      </div>
-
-      {/* action bar */}
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-2.5 mb-10">
-        <ActionButton
-          label="Baixar PDF"
-          disabled={orderTickets.length === 0}
-          onClick={() => void downloadOrderTicketsPdf(orderTickets)}
-        />
-        <ActionButton label="Reenviar e-mail" disabled />
-        <ActionButton
-          label="Google Calendar"
-          disabled={orderTickets.length === 0}
-          onClick={() => {
-            const t = orderTickets[0];
-            if (!t) return;
-            const ics = buildIcs({
-              uid: `easy-ticket-${orderId}@easy-ticket.com.br`,
-              title: `${t.event.artist} · ${t.event.title}`,
-              description: `Setor ${ticketLabel(t.batchName, t.sector.name)}. Portões ${formatTime(t.event.doorsAt)}. Pedido ${shortOrderId}.`,
-              location: `${t.event.venueName}, ${t.event.venueCity} - ${t.event.venueState}`,
-              startsAt: t.event.startsAt,
-              endsAt: new Date(
-                new Date(t.event.startsAt).getTime() + 4 * 60 * 60_000,
-              ).toISOString(),
-            });
-            const slug = (t.event.slug || 'evento').replace(/[^a-z0-9-]/gi, '-');
-            downloadIcs(`easy-ticket-${slug}.ics`, ics);
-          }}
-        />
-        <ActionButton
-          label={
-            shareState === 'copied'
-              ? 'Link copiado!'
-              : shareState === 'error'
-                ? 'Tente de novo'
-                : 'Convidar amigos'
-          }
-          disabled={!referralCode}
-          onClick={async () => {
-            if (!referralCode) return;
-            const t = orderTickets[0];
-            const origin =
-              typeof window !== 'undefined' ? window.location.origin : '';
-            const url = `${origin}/?ref=${encodeURIComponent(referralCode)}`;
-            const text = t
-              ? `Vou no ${t.event.artist}! Compra junto com 2,5% de taxa: ${url}`
-              : `Compre ingressos com 2,5% de taxa no Easy Ticket: ${url}`;
-            try {
-              if (typeof navigator !== 'undefined' && navigator.share) {
-                await navigator.share({
-                  title: 'Easy Ticket',
-                  text,
-                  url,
-                });
-                setShareState('idle');
-                return;
-              }
-              await navigator.clipboard.writeText(url);
-              setShareState('copied');
-              setTimeout(() => setShareState('idle'), 2500);
-            } catch (err) {
-              if ((err as Error).name === 'AbortError') return;
-              setShareState('error');
-              setTimeout(() => setShareState('idle'), 2500);
-            }
-          }}
-        />
-      </div>
-
-      {/* Savings + referral */}
-      <div className="grid md:grid-cols-2 gap-5">
-        <div className="bg-accent text-accent-foreground rounded-[20px] p-6 sm:p-7 relative overflow-hidden">
-          <div className="font-mono text-[11px] tracking-[1px] mb-3 uppercase">
-            Você economizou
+            <div className="min-w-0">
+              <h2
+                id="order-event"
+                className="text-xl leading-snug font-bold break-words sm:text-2xl"
+              >
+                {order.event.title}
+              </h2>
+              <p className="mt-2 text-base font-medium">
+                {formatEventDateLong(order.event.startsAt)}
+              </p>
+              <p className="text-base">
+                Começa às {formatTime(order.event.startsAt)}. Portões abrem às{' '}
+                {formatTime(order.event.doorsAt)}.
+              </p>
+              <p className="mt-2 text-base text-muted-foreground">
+                {order.event.venueName}, {order.event.venueCity}
+              </p>
+            </div>
           </div>
-          {/* Em 360px sobram ~256px úteis e "R$ 1.234,56" a 52px mede mais que
-              isso: quebrava o "R$" numa linha e o número na outra. */}
-          <div className="font-display text-[38px] sm:text-[52px] md:text-[64px] font-extrabold tracking-[-2.5px] leading-[0.9]">
-            {formatBRLFromCents(order.savingsCents)}
-          </div>
-          <div className="text-[13px] mt-2.5">
-            comparado à taxa média dos concorrentes.
-          </div>
-        </div>
 
-        <div className="bg-card border border-border rounded-[20px] p-7">
-          <div className="font-mono text-[11px] text-accent tracking-[1px] uppercase mb-2">
-            Chama a galera
+          <div className="border-t-2 border-dashed border-foreground/30">
+            {hasTickets ? (
+              <ul className="divide-y divide-border">
+                {orderTickets.map((t, i) => (
+                  <li key={t.id}>
+                    <Link
+                      href={`/meus-ingressos/${t.id}`}
+                      className="group flex min-h-16 items-center justify-between gap-4 px-5 py-4 hover:bg-muted sm:px-6"
+                    >
+                      <span className="min-w-0">
+                        <span className="block text-[17px] font-semibold break-words">
+                          {t.holderName || `Ingresso ${i + 1} de ${orderTickets.length}`}
+                        </span>
+                        <span className="block text-[15px] text-muted-foreground">
+                          {ticketLabel(t.batchName, t.sector.name)}, código{' '}
+                          <span className="whitespace-nowrap tabular-nums">{t.shortCode}</span>
+                        </span>
+                      </span>
+                      <span className="flex shrink-0 items-center gap-1 text-[15px] font-semibold underline-offset-4 group-hover:underline">
+                        <span className="max-sm:sr-only">Ver QR Code</span>
+                        <ChevronRight aria-hidden className="size-5" />
+                      </span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <div className="p-5 sm:p-6">
+                <p className="text-lg font-bold">Estamos gerando seus ingressos</p>
+                <p className="mt-1 text-base text-muted-foreground">
+                  Se eles não aparecerem em instantes, atualize a página.
+                </p>
+                <Button variant="outline" className="mt-4" onClick={() => window.location.reload()}>
+                  Atualizar página
+                </Button>
+              </div>
+            )}
           </div>
-          <h3 className="font-display text-[20px] font-bold tracking-[-0.4px] leading-[1.2] mb-4">
-            Convide amigos, ganhe R$ 20 em crédito.
-          </h3>
-          <Link href="/minha-conta">
-            <Button variant="ghost" size="sm" full>
-              Ver meu código →
-            </Button>
-          </Link>
-        </div>
-      </div>
+        </section>
 
-      <div className="text-center mt-10">
-        <Link href="/meus-ingressos">
-          <Button variant="accent" size="lg">
-            Ver meus ingressos →
+        <div className="mt-5 flex flex-col gap-2 sm:flex-row sm:flex-wrap">
+          <Button
+            variant="outline"
+            disabled={!hasTickets}
+            onClick={() => void downloadOrderTicketsPdf(orderTickets)}
+          >
+            <Download aria-hidden />
+            Baixar em PDF
           </Button>
-        </Link>
-      </div>
-    </section>
-  );
-}
+          <Button variant="outline" disabled={!hasTickets} onClick={addToCalendar}>
+            <CalendarPlus aria-hidden />
+            Adicionar à agenda
+          </Button>
+          <Button variant="outline" disabled={!referralCode} onClick={inviteFriends}>
+            {shareState === 'copied' ? <Check aria-hidden /> : <Share2 aria-hidden />}
+            <span aria-live="polite">
+              {shareState === 'copied'
+                ? 'Link copiado'
+                : shareState === 'error'
+                  ? 'Não deu certo, tente de novo'
+                  : 'Convidar amigos'}
+            </span>
+          </Button>
+        </div>
 
-function TicketStub({
-  index,
-  total,
-  artist,
-  title,
-  venueName,
-  venueCity,
-  startsAt,
-  doorsAt,
-  sectorName,
-  shortCode,
-  posterUrl,
-  ticketId,
-}: {
-  index: number;
-  total: number;
-  artist: string;
-  title: string;
-  venueName: string;
-  venueCity: string;
-  startsAt: string;
-  doorsAt: string;
-  sectorName: string;
-  shortCode: string;
-  posterUrl: string;
-  ticketId: string;
-}) {
-  return (
-    <Link
-      href={`/meus-ingressos/${ticketId}`}
-      className="group flex flex-col md:flex-row bg-card border border-border rounded-[20px] overflow-hidden hover:border-accent transition-colors"
-      style={{ boxShadow: '0 20px 50px rgba(0,0,0,0.25)' }}
-    >
-      {/* poster side */}
-      <div
-        className="md:w-[220px] aspect-[16/10] md:aspect-auto relative shrink-0"
-        style={posterStyle(posterUrl)}
-      >
-        <div className="absolute inset-0 bg-gradient-to-t from-black/80 to-transparent md:bg-gradient-to-r md:from-transparent md:to-black/20" />
-        <div className="absolute bottom-4 left-4 right-4 text-white">
-          <div className="font-mono text-[10px] text-accent tracking-[1px] mb-1">
-            {formatEventDate(startsAt).toUpperCase()}
+        <dl className="mt-10 space-y-2 border-t border-border pt-6 text-base">
+          <div className="flex justify-between gap-4">
+            <dt className="text-muted-foreground">Número do pedido</dt>
+            <dd className="tabular-nums">{shortOrderId}</dd>
           </div>
-          <div className="font-display text-[22px] md:text-[24px] font-extrabold tracking-[-0.8px] leading-[1]">
-            {artist}
+          <div className="flex justify-between gap-4">
+            <dt className="text-muted-foreground">Total do pedido, com taxas</dt>
+            <dd className="font-semibold tabular-nums">{formatBRLFromCents(order.totalCents)}</dd>
           </div>
-        </div>
+        </dl>
       </div>
-
-      {/* body */}
-      <div className="flex-1 p-5 sm:p-6 grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-5 items-center">
-        <Meta label="Evento" value={title} />
-        <Meta label="Local" value={venueName} sub={venueCity} />
-        <Meta label="Portão" value={formatTime(doorsAt)} />
-        <Meta label="Show" value={formatTime(startsAt)} />
-        <Meta label="Setor" value={sectorName} />
-        <Meta label="№" value={shortCode} mono />
-      </div>
-
-      {/* right stub */}
-      <div className="border-t md:border-t-0 md:border-l-2 md:border-dashed border-border p-6 flex flex-col items-center justify-center gap-2 md:w-[200px]">
-        <div className="font-mono text-[10px] text-ink-muted tracking-[1px] uppercase">
-          Ingresso {index} de {total}
-        </div>
-        <div className="font-mono text-[13px] tracking-[2px] font-bold">{shortCode}</div>
-        <div className="text-[12px] text-accent group-hover:underline underline-offset-2">
-          Ver QR →
-        </div>
-      </div>
-    </Link>
-  );
-}
-
-function Meta({
-  label,
-  value,
-  sub,
-  mono,
-}: {
-  label: string;
-  value: string;
-  sub?: string;
-  mono?: boolean;
-}) {
-  return (
-    <div className="min-w-0">
-      <div className="font-mono text-[10px] text-ink-dim tracking-[0.8px] uppercase mb-1">
-        {label}
-      </div>
-      {/* Título de evento e nome de casa de show não cabem numa coluna de
-          ~122px: duas linhas informam, reticências não. */}
-      <div
-        className={`text-[15px] font-semibold leading-tight break-words line-clamp-2 sm:truncate ${mono ? 'font-mono tracking-[1px]' : ''}`}
-      >
-        {value}
-      </div>
-      {sub ? <div className="text-[11px] text-ink-muted truncate">{sub}</div> : null}
-    </div>
-  );
-}
-
-function ActionButton({
-  label,
-  disabled,
-  onClick,
-}: {
-  label: string;
-  disabled?: boolean;
-  onClick?: () => void;
-}) {
-  const isComingSoon = disabled && !onClick;
-  return (
-    <button
-      type="button"
-      disabled={disabled}
-      onClick={onClick}
-      className="py-3.5 rounded-[12px] bg-card border border-border text-foreground text-[13px] disabled:opacity-50 disabled:cursor-not-allowed hover:border-foreground transition-colors"
-    >
-      {label}
-      {isComingSoon ? (
-        <span className="block text-[10px] text-ink-dim font-mono mt-0.5">em breve</span>
-      ) : null}
-    </button>
-  );
-}
-
-function CheckIcon({ className }: { className?: string }) {
-  return (
-    <svg viewBox="0 0 24 24" fill="none" className={className}>
-      <path
-        d="M5 12l5 5 9-11"
-        stroke="currentColor"
-        strokeWidth="3"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-    </svg>
+    </main>
   );
 }

@@ -24,15 +24,16 @@ export const EVENT_STATUS_PT: Record<string, string> = {
   CANCELLED: 'Cancelado',
   ENDED: 'Encerrado',
   ARCHIVED: 'Arquivado',
+  SOLD_OUT: 'Esgotado',
 };
 
 export const PAYMENT_PROVIDER_PT: Record<string, string> = {
-  MANUAL_PIX: 'PIX manual',
+  MANUAL_PIX: 'Pix manual',
   ABACATE_PAY: 'Abacate Pay',
 };
 
 export const PAYMENT_METHOD_PT: Record<string, string> = {
-  PIX: 'PIX',
+  PIX: 'Pix',
   CARD: 'Cartão',
 };
 
@@ -58,6 +59,7 @@ export const CATEGORY_PT: Record<string, string> = {
   TEATRO: 'Teatro',
   STANDUP: 'Stand-up',
   ESPORTE: 'Esporte',
+  INFANTIL: 'Infantil',
   KIDS: 'Infantil',
 };
 

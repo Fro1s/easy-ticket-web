@@ -2,15 +2,15 @@
 
 import Link from 'next/link';
 import { toast } from 'sonner';
-import { RoleGate } from '@/components/role-gate';
+import { EmptyState } from '@/components/empty-state';
+import { PageHeader } from '@/components/page-header';
 import { ProducerHeader } from '@/components/producer-header';
-import {
-  useProducerControllerDashboard,
-  useAdminControllerListProducers,
-  useAdminControllerReassignEvent,
-  useAdminControllerArchiveEvent,
-  useAdminControllerUnarchiveEvent,
-} from '@/generated/api';
+import { RoleGate } from '@/components/role-gate';
+import { StatList } from '@/components/stat-list';
+import { StatusBadge } from '@/components/status-badge';
+import { Alert, AlertDescription } from '@/components/ui/alert';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
 import {
   Select,
   SelectContent,
@@ -18,49 +18,25 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import { EVENT_STATUS_PT, PAYMENT_PROVIDER_PT, tr } from '@/lib/i18n';
-
-const fmtBRL = (cents: number) =>
-  (cents / 100).toLocaleString('pt-BR', {
-    style: 'currency',
-    currency: 'BRL',
-  });
-
-const STATUS_PILL: Record<string, string> = {
-  PUBLISHED: 'bg-accent/15 text-accent',
-  DRAFT: 'bg-ink-dim/20 text-ink-dim',
-  CANCELLED: 'bg-red-500/15 text-red-400',
-  ARCHIVED: 'bg-ink-dim/20 text-ink-dim',
-};
-
-function KpiCard({
-  label,
-  value,
-  accent,
-}: {
-  label: string;
-  value: string;
-  accent?: boolean;
-}) {
-  return (
-    <div
-      className={`border ${
-        accent ? 'border-accent/60 bg-accent/5' : 'border-border/50 bg-card/40'
-      } rounded-[6px] p-5`}
-    >
-      <div className="font-mono text-[10px] tracking-[1.5px] uppercase text-ink-dim mb-2">
-        {label}
-      </div>
-      <div
-        className={`font-display text-2xl font-bold max-sm:tabular-nums break-words ${
-          accent ? 'text-accent' : ''
-        }`}
-      >
-        {value}
-      </div>
-    </div>
-  );
-}
+import { Skeleton } from '@/components/ui/skeleton';
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '@/components/ui/table';
+import {
+  useProducerControllerDashboard,
+  useAdminControllerListProducers,
+  useAdminControllerReassignEvent,
+  useAdminControllerArchiveEvent,
+  useAdminControllerUnarchiveEvent,
+} from '@/generated/api';
+import type { ProducerEventSummary } from '@/generated/api';
+import { formatBRLFromCents, formatEventDate, formatTime } from '@/lib/format';
+import { PAYMENT_PROVIDER_PT, tr } from '@/lib/i18n';
 
 export default function AdminPage() {
   const { data, isLoading, refetch } = useProducerControllerDashboard();
@@ -76,10 +52,10 @@ export default function AdminPage() {
       { eventId, data: { producerId } },
       {
         onSuccess: () => {
-          toast.success('Evento reatribuído');
+          toast.success('Evento passado para outro produtor');
           refetch();
         },
-        onError: () => toast.error('Falha ao reatribuir evento'),
+        onError: () => toast.error('Não foi possível passar o evento. Tente de novo.'),
       },
     );
   }
@@ -94,142 +70,243 @@ export default function AdminPage() {
           refetch();
         },
         onError: () =>
-          toast.error(isArchived ? 'Falha ao reativar' : 'Falha ao desativar'),
+          toast.error(isArchived
+              ? 'Não foi possível reativar o evento. Tente de novo.'
+              : 'Não foi possível desativar o evento. Tente de novo.'),
       },
     );
   }
 
-
   return (
     <RoleGate allow={['ADMIN']}>
-      {(user) => (
+      {() => (
         <>
           <ProducerHeader scope="admin" />
-          <main className="min-h-dvh bg-ink-deep px-4 sm:px-6 md:px-8 py-10 text-foreground">
-            <div className="mx-auto max-w-6xl">
-              <div className="font-mono text-[11px] tracking-[2px] uppercase text-accent mb-3">
-                VISÃO TOTAL DA PLATAFORMA
-              </div>
-              {/* nome pode ser um e-mail: degrau de tamanho + quebra forçada evitam scroll horizontal no celular */}
-              <h1 className="font-display text-[30px] sm:text-[48px] md:text-[56px] font-extrabold leading-[0.95] tracking-[-1px] sm:tracking-[-2px] mb-3 break-words">
-                Olá, {user.name ?? user.email}
-                <span className="text-accent">.</span>
-              </h1>
-              <p className="text-ink-dim mb-10">
-                Você está vendo todos os eventos da plataforma — independente do produtor.
-              </p>
+          <main className="page-container pt-8 pb-16 sm:pt-10">
+            <PageHeader
+              title="Resumo da plataforma"
+              description="As vendas e os eventos de todos os produtores."
+              actions={
+                <Button asChild variant="accent">
+                  <Link href="/painel-produtor/eventos/novo">Criar evento</Link>
+                </Button>
+              }
+            />
 
             {isLoading ? (
-              <div className="text-ink-dim">Carregando…</div>
+              <div aria-busy="true" aria-label="Carregando resumo" className="space-y-4">
+                <Skeleton className="h-28 w-full" />
+                <Skeleton className="h-16 w-full" />
+                <Skeleton className="h-16 w-full" />
+                <Skeleton className="h-16 w-full" />
+              </div>
             ) : dash ? (
               <>
-                <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3 mb-12">
-                  <KpiCard label="Receita bruta total" value={fmtBRL(dash.totalGrossRevenueCents)} />
-                  <KpiCard label="Taxa Easy Ticket" value={fmtBRL(dash.totalPlatformFeeCents)} accent />
-                  <KpiCard label="Líquido aos produtores" value={fmtBRL(dash.totalNetCents)} />
-                  <KpiCard label="Ingressos vendidos" value={String(dash.totalTicketsSold)} />
-                </div>
+                <StatList
+                  className="mb-10"
+                  items={[
+                    { label: 'Vendas', value: formatBRLFromCents(dash.totalGrossRevenueCents) },
+                    {
+                      label: 'Taxa da Easy Ticket',
+                      value: formatBRLFromCents(dash.totalPlatformFeeCents),
+                    },
+                    {
+                      label: 'Líquido dos produtores',
+                      value: formatBRLFromCents(dash.totalNetCents),
+                    },
+                    {
+                      label: 'Ingressos vendidos',
+                      value: dash.totalTicketsSold.toLocaleString('pt-BR'),
+                    },
+                  ]}
+                />
 
-                <h2 className="font-display text-2xl font-bold mb-5">
-                  Todos os eventos ({dash.events.length})
-                </h2>
+                <h2 className="text-2xl font-bold">Todos os eventos</h2>
+                <p className="mt-1 mb-5 max-w-[60ch] text-base text-muted-foreground">
+                  Desativar tira o evento do site. Você pode reativar quando quiser.
+                </p>
 
-                <ul className="space-y-3">
-                  {dash.events.map((e) => (
-                    <li key={e.id} className="border border-border/50 rounded-[6px] bg-card/40">
-                      <Link
-                        href={`/painel-produtor/eventos/${e.slug}`}
-                        className="block p-4 sm:p-5 hover:bg-elevated/30 transition rounded-t-[6px]"
-                      >
-                        <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-2 sm:gap-4">
-                          <div className="flex-1 min-w-0">
-                            <div className="flex items-center gap-3 mb-1 flex-wrap">
-                              <span
-                                className={`font-mono text-[10px] tracking-[1.5px] uppercase px-2 py-1 rounded-[3px] ${
-                                  STATUS_PILL[e.status] ?? 'bg-ink-dim/20 text-ink-dim'
-                                }`}
-                              >
-                                {tr(EVENT_STATUS_PT, e.status)}
-                              </span>
-                              {(e.kpis?.pendingManualOrdersCount ?? 0) > 0 && (
-                                <span className="font-mono text-[10px] tracking-[1.5px] uppercase px-2 py-1 rounded-[3px] bg-yellow-500/15 text-yellow-300">
-                                  {(e.kpis?.pendingManualOrdersCount ?? 0)} pendente(s)
-                                </span>
-                              )}
-                              <span className="font-mono text-[10px] tracking-[1.5px] uppercase text-ink-dim">
-                                {tr(PAYMENT_PROVIDER_PT, e.paymentProvider)}
-                              </span>
+                {dash.events.length === 0 ? (
+                  <EmptyState
+                    title="Nenhum evento ainda"
+                    description="Os eventos criados pelos produtores aparecem aqui."
+                  />
+                ) : (
+                  <>
+                    <Table className="max-lg:hidden">
+                      <TableHeader>
+                        <TableRow>
+                          <TableHead className="pl-0">Evento</TableHead>
+                          <TableHead>Situação</TableHead>
+                          <TableHead className="text-right">Vendidos</TableHead>
+                          <TableHead className="text-right">Líquido</TableHead>
+                          <TableHead>Produtor</TableHead>
+                          <TableHead className="pr-0">
+                            <span className="sr-only">Ativar ou desativar</span>
+                          </TableHead>
+                        </TableRow>
+                      </TableHeader>
+                      <TableBody>
+                        {dash.events.map((e) => (
+                          <TableRow key={e.id}>
+                            <TableCell className="pl-0 whitespace-normal">
+                              <EventInfo event={e} />
+                            </TableCell>
+                            <TableCell>
+                              <EventBadges event={e} />
+                            </TableCell>
+                            <TableCell className="text-right tabular-nums">
+                              {(e.kpis?.ticketsSold ?? 0).toLocaleString('pt-BR')}
+                            </TableCell>
+                            <TableCell className="text-right tabular-nums">
+                              {formatBRLFromCents(e.kpis?.netCents ?? 0)}
+                            </TableCell>
+                            <TableCell>
+                              <ProducerSelect
+                                event={e}
+                                orgs={orgs}
+                                onSelect={handleReassign}
+                                className="w-44 data-[size=default]:h-10"
+                              />
+                            </TableCell>
+                            <TableCell className="pr-0 text-right">
+                              <ArchiveButton event={e} onToggle={handleArchiveToggle} />
+                            </TableCell>
+                          </TableRow>
+                        ))}
+                      </TableBody>
+                    </Table>
+
+                    <ul className="border-t border-border lg:hidden">
+                      {dash.events.map((e) => (
+                        <li key={e.id} className="space-y-4 border-b border-border py-5">
+                          <EventBadges event={e} />
+                          <EventInfo event={e} />
+                          <dl className="flex gap-10">
+                            <div>
+                              <dt className="text-sm text-muted-foreground">Vendidos</dt>
+                              <dd className="text-lg font-bold tabular-nums">
+                                {(e.kpis?.ticketsSold ?? 0).toLocaleString('pt-BR')}
+                              </dd>
                             </div>
-                            <div className="font-display text-xl font-bold truncate">
-                              {e.title}
+                            <div>
+                              <dt className="text-sm text-muted-foreground">Líquido</dt>
+                              <dd className="text-lg font-bold tabular-nums">
+                                {formatBRLFromCents(e.kpis?.netCents ?? 0)}
+                              </dd>
                             </div>
-                            <div className="text-sm text-ink-dim">
-                              {e.artist} ·{' '}
-                              {new Date(e.startsAt).toLocaleString('pt-BR')} ·{' '}
-                              {e.venue.city}/{e.venue.state}
-                            </div>
+                          </dl>
+                          <div className="flex gap-2">
+                            <ProducerSelect
+                              event={e}
+                              orgs={orgs}
+                              onSelect={handleReassign}
+                              className="min-w-0 flex-1 data-[size=default]:h-11"
+                            />
+                            <ArchiveButton event={e} onToggle={handleArchiveToggle} />
                           </div>
-                          {/* no celular os KPIs viram uma linha só, abaixo do título */}
-                          <div className="flex items-baseline gap-2 sm:block text-left sm:text-right shrink-0">
-                            <div className="font-mono text-[10px] tracking-[1.5px] uppercase text-ink-dim">
-                              Vendidos
-                            </div>
-                            <div className="font-display text-2xl">
-                              {(e.kpis?.ticketsSold ?? 0)}
-                            </div>
-                            <div className="font-mono text-[11px] text-accent sm:mt-1">
-                              {fmtBRL((e.kpis?.netCents ?? 0))}
-                            </div>
-                          </div>
-                        </div>
-                      </Link>
-                      <div className="flex items-center gap-2 border-t border-border/40 px-4 sm:px-5 py-3 flex-wrap">
-                        <span className="font-mono text-[10px] uppercase tracking-[1.5px] text-ink-dim">
-                          Mover para organização
-                        </span>
-                        <Select
-                          value=""
-                          onValueChange={(producerId) => producerId && handleReassign(e.id, producerId)}
-                          items={orgs.map((o) => ({ value: o.id, label: o.name }))}
-                        >
-                          <SelectTrigger className="h-8 min-w-[200px]">
-                            <SelectValue placeholder="Selecione…" />
-                          </SelectTrigger>
-                          <SelectContent>
-                            {orgs.map((o) => (
-                              <SelectItem key={o.id} value={o.id}>
-                                {o.name}
-                              </SelectItem>
-                            ))}
-                          </SelectContent>
-                        </Select>
-                        <button
-                          type="button"
-                          onClick={() => handleArchiveToggle(e.id, e.status === 'ARCHIVED')}
-                          disabled={
-                            e.status !== 'PUBLISHED' && e.status !== 'ARCHIVED'
-                          }
-                          className="tap-target ml-auto inline-flex items-center h-8 px-3 rounded-[4px] font-mono text-[10px] uppercase tracking-[1.5px] border border-border/50 text-ink-dim hover:text-foreground transition disabled:opacity-40 disabled:cursor-not-allowed"
-                        >
-                          {e.status === 'ARCHIVED' ? 'Reativar' : 'Desativar'}
-                        </button>
-                      </div>
-                    </li>
-                  ))}
-                  {dash.events.length === 0 && (
-                    <li className="text-ink-dim border border-dashed border-border/50 rounded-[6px] p-8 text-center">
-                      Nenhum evento na plataforma ainda.
-                    </li>
-                  )}
-                </ul>
+                        </li>
+                      ))}
+                    </ul>
+                  </>
+                )}
               </>
             ) : (
-              <div className="text-red-400">Erro ao carregar dashboard.</div>
+              <Alert variant="destructive">
+                <AlertDescription>
+                  Não foi possível carregar o resumo. Recarregue a página para tentar de novo.
+                </AlertDescription>
+              </Alert>
             )}
-            </div>
           </main>
         </>
       )}
     </RoleGate>
+  );
+}
+
+function EventInfo({ event: e }: { event: ProducerEventSummary }) {
+  return (
+    <div className="min-w-0">
+      <Link
+        href={`/painel-produtor/eventos/${e.slug}`}
+        className="text-[17px] font-semibold break-words underline-offset-4 hover:underline max-lg:underline"
+      >
+        {e.title}
+      </Link>
+      <p className="mt-0.5 text-[15px] text-muted-foreground">{e.artist}</p>
+      <p className="text-[15px] text-muted-foreground">
+        {formatEventDate(e.startsAt)} de {new Date(e.startsAt).getFullYear()}, às{' '}
+        {formatTime(e.startsAt)}, {e.venue.city}/{e.venue.state}
+      </p>
+    </div>
+  );
+}
+
+function EventBadges({ event: e }: { event: ProducerEventSummary }) {
+  const pending = e.kpis?.pendingManualOrdersCount ?? 0;
+  return (
+    <div className="flex flex-wrap items-center gap-2 lg:flex-col lg:items-start lg:gap-1.5">
+      <StatusBadge kind="event" status={e.status} />
+      {pending > 0 && (
+        <Badge variant="warning">
+          {pending === 1 ? '1 pedido a confirmar' : `${pending} pedidos a confirmar`}
+        </Badge>
+      )}
+      <span className="text-sm text-muted-foreground">
+        {tr(PAYMENT_PROVIDER_PT, e.paymentProvider)}
+      </span>
+    </div>
+  );
+}
+
+function ProducerSelect({
+  event,
+  orgs,
+  onSelect,
+  className,
+}: {
+  event: ProducerEventSummary;
+  orgs: { id: string; name: string }[];
+  onSelect: (eventId: string, producerId: string) => void;
+  className?: string;
+}) {
+  return (
+    <Select
+      value=""
+      onValueChange={(producerId) => producerId && onSelect(event.id, producerId)}
+      items={orgs.map((o) => ({ value: o.id, label: o.name }))}
+    >
+      <SelectTrigger aria-label={`Passar ${event.title} para outro produtor`} className={className}>
+        <SelectValue placeholder="Mudar produtor" />
+      </SelectTrigger>
+      <SelectContent>
+        {orgs.map((o) => (
+          <SelectItem key={o.id} value={o.id}>
+            {o.name}
+          </SelectItem>
+        ))}
+      </SelectContent>
+    </Select>
+  );
+}
+
+function ArchiveButton({
+  event: e,
+  onToggle,
+}: {
+  event: ProducerEventSummary;
+  onToggle: (eventId: string, isArchived: boolean) => void;
+}) {
+  return (
+    <Button
+      type="button"
+      variant="outline"
+      size="sm"
+      onClick={() => onToggle(e.id, e.status === 'ARCHIVED')}
+      disabled={e.status !== 'PUBLISHED' && e.status !== 'ARCHIVED'}
+    >
+      {e.status === 'ARCHIVED' ? 'Reativar' : 'Desativar'}
+    </Button>
   );
 }

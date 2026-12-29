@@ -2,30 +2,33 @@ import Link from 'next/link';
 import { cn } from '@/lib/utils';
 
 interface BrandMarkProps {
-  size?: 'sm' | 'md' | 'lg';
+  size?: 'sm' | 'md';
   asLink?: boolean;
+  href?: string;
   className?: string;
 }
 
-const sizeMap = {
-  sm: 'text-[22px]',
-  md: 'text-[30px]',
-  lg: 'text-[44px]',
-};
-
-export function BrandMark({ size = 'md', asLink = true, className }: BrandMarkProps) {
-  const dotSize = size === 'lg' ? 'w-2 h-2' : size === 'md' ? 'w-1.5 h-1.5' : 'w-1 h-1';
-  const translate = size === 'lg' ? '-translate-y-2' : '-translate-y-1.5';
-
-  const content = (
-    <div className={cn('inline-flex items-baseline gap-1', className)}>
-      <span className={cn('font-display font-extrabold tracking-tight italic', sizeMap[size])}>
-        easy
+export function BrandMark({ size = 'sm', asLink = true, href = '/', className }: BrandMarkProps) {
+  const mark = (
+    <span
+      className={cn(
+        'font-poster inline-flex items-baseline leading-none whitespace-nowrap',
+        size === 'md' ? 'text-[32px]' : 'text-[25px]',
+        className,
+      )}
+    >
+      easy
+      <span className="ml-[0.14em] rounded-[0.14em] bg-accent px-[0.2em] pt-[0.06em] pb-[0.16em] leading-[0.95] text-accent-foreground">
+        ticket
       </span>
-      <div className={cn('rounded-full bg-accent', dotSize, translate)} />
-      <span className={cn('font-display tracking-tight', sizeMap[size])}>ticket</span>
-    </div>
+    </span>
   );
 
-  return asLink ? <Link href="/">{content}</Link> : content;
+  return asLink ? (
+    <Link href={href} aria-label="Easy Ticket, página inicial" className="shrink-0 rounded-md">
+      {mark}
+    </Link>
+  ) : (
+    mark
+  );
 }

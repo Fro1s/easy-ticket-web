@@ -2,10 +2,17 @@
 
 import * as React from 'react';
 import Link from 'next/link';
-import { SiteHeader } from '@/components/site-header';
-import { SiteFooter } from '@/components/site-footer';
-import { Button } from '@/components/ui/button';
+import { ChevronRight } from 'lucide-react';
+import { EmptyState } from '@/components/empty-state';
+import { FilterChips } from '@/components/filter-chips';
+import { PageHeader } from '@/components/page-header';
 import { RequireAuth } from '@/components/require-auth';
+import { SiteFooter } from '@/components/site-footer';
+import { SiteHeader } from '@/components/site-header';
+import { StatusBadge } from '@/components/status-badge';
+import { Alert, AlertDescription } from '@/components/ui/alert';
+import { Button } from '@/components/ui/button';
+import { Skeleton } from '@/components/ui/skeleton';
 import {
   useMeControllerTickets,
   MyTicketItemStatus,
@@ -26,11 +33,29 @@ const STATUS_FILTERS: { key: StatusFilter; label: string }[] = [
   { key: 'REFUNDED', label: 'Reembolsados' },
 ];
 
+// A API não informa o fim do evento. A folga mantém em "Próximos" o ingresso de
+// quem chega à portaria depois do horário de início.
+const PAST_AFTER_MS = 12 * 60 * 60_000;
+
+type EventGroup = { event: MyTicketItem['event']; tickets: MyTicketItem[] };
+
+function groupByEvent(tickets: MyTicketItem[]): EventGroup[] {
+  const groups = new Map<string, EventGroup>();
+  for (const ticket of tickets) {
+    const group = groups.get(ticket.event.id);
+    if (group) group.tickets.push(ticket);
+    else groups.set(ticket.event.id, { event: ticket.event, tickets: [ticket] });
+  }
+  return [...groups.values()];
+}
+
 export default function MeusIngressosPage() {
   return (
-    <div className="min-h-dvh">
+    <div className="flex min-h-dvh flex-col">
       <SiteHeader />
-      <RequireAuth>{() => <TicketsContent />}</RequireAuth>
+      <main className="page-container flex-1 pt-8 pb-14 sm:pt-12 sm:pb-20">
+        <RequireAuth>{() => <TicketsContent />}</RequireAuth>
+      </main>
       <SiteFooter />
     </div>
   );
@@ -38,6 +63,7 @@ export default function MeusIngressosPage() {
 
 function TicketsContent() {
   const [filter, setFilter] = React.useState<StatusFilter>('TODOS');
+  const [now] = React.useState(() => Date.now());
 
   const ticketsQuery = useMeControllerTickets({
     page: 1,
@@ -45,153 +71,186 @@ function TicketsContent() {
     ...(filter !== 'TODOS' ? { status: filter } : {}),
   });
 
-  const tickets = ticketsQuery.data?.data.items ?? [];
+  const groups = groupByEvent(ticketsQuery.data?.data.items ?? []);
+  const isPast = (g: EventGroup) =>
+    new Date(g.event.startsAt).getTime() + PAST_AFTER_MS < now;
+  const upcoming = groups.filter((g) => !isPast(g));
+  // A API ordena do mais antigo ao mais novo; nos passados interessa o recente.
+  const past = groups.filter(isPast).reverse();
 
   return (
-    <div className="max-w-[1280px] mx-auto px-6 md:px-16 py-12 md:py-16">
-      <div className="font-mono text-[11px] tracking-[2px] uppercase text-accent mb-3">
-        SUA COLEÇÃO
-      </div>
-      <h1 className="font-display text-[40px] md:text-[56px] font-bold tracking-[-1.8px] leading-[0.95] mb-2">
-        Meus ingressos.
-      </h1>
-      <p className="text-ink-muted text-[15px] max-w-[520px]">
-        Acesse o QR no dia do evento. Quer transferir pra alguém da galera?{' '}
-      </p>
+    <>
+      <PageHeader
+        title="Meus ingressos"
+        description="Toque no ingresso para abrir o QR Code que você mostra na portaria."
+      />
 
-      <div className="flex gap-2.5 flex-wrap mt-8 mb-8">
-        {STATUS_FILTERS.map((f) => (
-          <button
-            key={f.key}
-            type="button"
-            onClick={() => setFilter(f.key)}
-            className={cn(
-              'h-10 px-4 rounded-full border text-[13px] font-medium transition-colors',
-              filter === f.key
-                ? 'bg-accent text-accent-foreground border-accent'
-                : 'bg-transparent text-foreground border-border hover:border-foreground'
-            )}
-          >
-            {f.label}
-          </button>
-        ))}
-      </div>
+      <FilterChips
+        label="Situação do ingresso"
+        options={STATUS_FILTERS}
+        value={filter}
+        onChange={setFilter}
+        className="mb-8"
+      />
 
       {ticketsQuery.isLoading ? (
-        <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
-          {Array.from({ length: 6 }).map((_, i) => (
-            <div
-              key={i}
-              className="aspect-[4/5] bg-card border border-border rounded-[20px] animate-pulse"
-            />
-          ))}
-        </div>
-      ) : tickets.length === 0 ? (
-        <EmptyState filter={filter} />
+        <TicketsSkeleton />
+      ) : ticketsQuery.isError ? (
+        <LoadError onRetry={() => void ticketsQuery.refetch()} />
+      ) : groups.length === 0 ? (
+        <NoTickets filter={filter} onClear={() => setFilter('TODOS')} />
       ) : (
-        <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
-          {tickets.map((t) => (
-            <TicketCardLink key={t.id} ticket={t} />
-          ))}
+        <div className="space-y-12">
+          {upcoming.length > 0 && (
+            <EventSection id="proximos" title="Próximos eventos" groups={upcoming} />
+          )}
+          {past.length > 0 && (
+            <EventSection id="passados" title="Eventos que já passaram" groups={past} muted />
+          )}
         </div>
       )}
+    </>
+  );
+}
+
+function LoadError({ onRetry }: { onRetry: () => void }) {
+  return (
+    <div className="space-y-4">
+      <Alert variant="destructive">
+        <AlertDescription>
+          Não foi possível carregar seus ingressos. Confira sua internet e tente de novo.
+        </AlertDescription>
+      </Alert>
+      <Button variant="outline" onClick={onRetry}>
+        Tentar de novo
+      </Button>
     </div>
   );
 }
 
-function EmptyState({ filter }: { filter: StatusFilter }) {
+function NoTickets({ filter, onClear }: { filter: StatusFilter; onClear: () => void }) {
+  if (filter === 'TODOS') {
+    return (
+      <EmptyState
+        title="Você ainda não tem ingressos"
+        description="Depois da compra, seus ingressos aparecem aqui com o QR Code de entrada."
+        action={
+          <Button asChild variant="accent">
+            <Link href="/eventos">Ver eventos</Link>
+          </Button>
+        }
+      />
+    );
+  }
   return (
-    <div className="border border-border bg-card rounded-[24px] p-6 sm:p-12 md:p-16 text-center">
-      <div className="font-display text-[28px] font-bold mb-2">
-        {filter === 'TODOS'
-          ? 'Você ainda não tem ingressos.'
-          : 'Nenhum ingresso aqui.'}
-      </div>
-      <p className="text-ink-muted text-[15px] mb-7 max-w-[400px] mx-auto">
-        {filter === 'TODOS'
-          ? 'Bora começar pelo próximo show? A taxa cai na sua frente.'
-          : 'Tente outro filtro.'}
-      </p>
-      <Link href="/eventos">
-        <Button variant="accent">Ver eventos →</Button>
-      </Link>
-    </div>
+    <EmptyState
+      title="Nenhum ingresso nesta situação"
+      action={
+        <Button variant="outline" onClick={onClear}>
+          Ver todos os ingressos
+        </Button>
+      }
+    />
   );
 }
 
-const STATUS_LABEL: Record<string, { label: string; tone: 'ok' | 'mute' | 'warn' }> = {
-  VALID: { label: 'Válido', tone: 'ok' },
-  USED: { label: 'Usado', tone: 'mute' },
-  TRANSFERRED: { label: 'Transferido', tone: 'mute' },
-  REFUNDED: { label: 'Reembolsado', tone: 'mute' },
-};
-
-function TicketCardLink({ ticket }: { ticket: MyTicketItem }) {
-  const status = STATUS_LABEL[ticket.status] ?? { label: ticket.status, tone: 'mute' as const };
-  const dimmed = ticket.status !== 'VALID';
-
+function EventSection({
+  id,
+  title,
+  groups,
+  muted,
+}: {
+  id: string;
+  title: string;
+  groups: EventGroup[];
+  muted?: boolean;
+}) {
   return (
-    <Link
-      href={`/meus-ingressos/${ticket.id}`}
+    <section aria-labelledby={id}>
+      <h2 id={id} className="mb-4 text-2xl font-bold">
+        {title}
+      </h2>
+      <ul className="grid items-start gap-5 lg:grid-cols-2">
+        {groups.map((group) => (
+          <EventTickets key={group.event.id} group={group} muted={muted} />
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+/** Um evento e os ingressos da pessoa para ele, cada um com seu QR Code. */
+function EventTickets({ group, muted }: { group: EventGroup; muted?: boolean }) {
+  const { event, tickets } = group;
+  return (
+    <li
       className={cn(
-        'group bg-card border border-border rounded-[20px] overflow-hidden hover:border-accent transition-colors',
-        dimmed && 'opacity-70'
+        'min-w-0 overflow-hidden rounded-xl border',
+        muted ? 'border-border' : 'border-foreground',
       )}
     >
-      <div
-        className="relative aspect-[4/3]"
-        style={posterStyle(ticket.event.posterUrl)}
-      >
-        <div className="absolute inset-0 bg-gradient-to-t from-black/80 to-transparent" />
-        <div className="absolute top-3 left-3 px-2.5 py-1 rounded-full bg-black/60 backdrop-blur-md text-[10px] font-mono font-semibold tracking-[0.5px] uppercase text-white">
-          № {ticket.shortCode}
-        </div>
+      <div className="flex gap-4 p-4 sm:p-5">
         <div
-          className={cn(
-            'absolute top-3 right-3 text-[10px] font-mono uppercase tracking-[1px] px-2.5 py-1 rounded-full border backdrop-blur-md',
-            status.tone === 'ok' && 'border-accent/50 text-accent bg-accent/10',
-            status.tone === 'warn' && 'border-[var(--accent-2)]/40 text-[var(--accent-2)] bg-[var(--accent-2)]/10',
-            status.tone === 'mute' && 'border-white/30 text-white/70 bg-black/40'
-          )}
-        >
-          {status.label}
-        </div>
-        <div className="absolute bottom-3 left-3 right-3 text-white">
-          <div className="font-mono text-[11px] tracking-[1px] mb-0.5">
-            {formatEventDate(ticket.event.startsAt)} · {formatTime(ticket.event.startsAt)}
-          </div>
-          <div className="font-display text-[18px] font-bold leading-tight line-clamp-2">
-            {ticket.event.title}
-          </div>
+          aria-hidden
+          className={cn('h-24 w-20 shrink-0 rounded-lg', muted && 'grayscale')}
+          style={posterStyle(event.posterUrl)}
+        />
+        <div className="min-w-0">
+          <h3 className="line-clamp-2 text-xl leading-tight font-bold break-words">
+            {event.title}
+          </h3>
+          <p className="mt-1.5 text-base">
+            {formatEventDate(event.startsAt)}, {formatTime(event.startsAt)}
+          </p>
+          <p className="text-[15px] text-muted-foreground">
+            {event.venueName}, {event.venueCity}
+          </p>
         </div>
       </div>
 
-      <div className="p-4 flex items-center justify-between gap-3">
-        <div className="min-w-0">
-          <div className="text-[11px] text-ink-muted font-mono uppercase tracking-[0.8px]">
-            Setor
-          </div>
-          <div className="flex items-center gap-1.5 text-[14px] font-semibold min-w-0">
-            <span
-              className="inline-block w-2 h-2 rounded-[2px] shrink-0"
-              style={{ backgroundColor: ticket.sector.colorHex }}
-            />
-            {/* truncate precisa ficar no nó de texto: num container flex ele
-                corta o rótulo sem reticências. */}
-            <span className="truncate">
-              {ticketLabel(ticket.batchName, ticket.sector.name)}
-            </span>
-          </div>
-          {ticket.holderName && (
-            <div className="text-[11px] text-ink-muted mt-1 truncate">
-              {ticket.holderName}
-            </div>
-          )}
+      <ul
+        className={cn(
+          'border-t-2 border-dashed',
+          muted ? 'border-border' : 'border-foreground/30',
+        )}
+      >
+        {tickets.map((ticket) => (
+          <TicketRow key={ticket.id} ticket={ticket} />
+        ))}
+      </ul>
+    </li>
+  );
+}
+
+function TicketRow({ ticket }: { ticket: MyTicketItem }) {
+  const offer = ticketLabel(ticket.batchName, ticket.sector.name);
+  return (
+    <li className="border-t border-border first:border-t-0">
+      <Link
+        href={`/meus-ingressos/${ticket.id}`}
+        className="flex items-center gap-3 px-4 py-3.5 transition-colors outline-none hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset sm:px-5"
+      >
+        <div className="min-w-0 flex-1">
+          <p className="text-base leading-snug font-semibold wrap-anywhere">{ticket.holderName ?? offer}</p>
+          {ticket.holderName && <p className="truncate text-[15px]">{offer}</p>}
+          <p className="text-sm text-muted-foreground tabular-nums">{ticket.shortCode}</p>
         </div>
-        <div className="text-[12px] text-ink-muted shrink-0 group-hover:text-accent transition-colors">
-          Ver QR →
-        </div>
-      </div>
-    </Link>
+        {ticket.status === 'VALID' ? (
+          <span className="shrink-0 text-[15px] font-semibold">Abrir QR Code</span>
+        ) : (
+          <StatusBadge kind="ticket" status={ticket.status} />
+        )}
+        <ChevronRight className="size-5 shrink-0" aria-hidden />
+      </Link>
+    </li>
+  );
+}
+
+function TicketsSkeleton() {
+  return (
+    <div aria-busy="true" className="grid gap-5 lg:grid-cols-2">
+      <Skeleton className="h-52 rounded-xl" />
+      <Skeleton className="h-52 rounded-xl" />
+    </div>
   );
 }

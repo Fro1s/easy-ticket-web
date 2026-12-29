@@ -31,7 +31,7 @@ function DialogOverlay({
     <DialogPrimitive.Backdrop
       data-slot="dialog-overlay"
       className={cn(
-        "fixed inset-0 isolate z-50 bg-black/10 duration-100 supports-backdrop-filter:backdrop-blur-xs data-open:animate-in data-open:fade-in-0 data-closed:animate-out data-closed:fade-out-0",
+        "fixed inset-0 isolate z-50 bg-black/50 duration-100 data-open:animate-in data-open:fade-in-0 data-closed:animate-out data-closed:fade-out-0",
         className
       )}
       {...props}
@@ -54,7 +54,7 @@ function DialogContent({
         data-slot="dialog-content"
         className={cn(
           // Desktop (>=sm): geometria original — centrado, largura sm, cantos arredondados.
-          "fixed top-1/2 left-1/2 z-50 flex w-full max-w-[calc(100%-2rem)] -translate-x-1/2 -translate-y-1/2 flex-col rounded-xl bg-popover text-sm text-popover-foreground ring-1 ring-foreground/10 duration-100 outline-none sm:max-w-sm",
+          "fixed top-1/2 left-1/2 z-50 flex w-full max-w-[calc(100%-2rem)] -translate-x-1/2 -translate-y-1/2 flex-col rounded-xl bg-popover text-sm text-popover-foreground ring-1 ring-foreground/10 duration-100 outline-none sm:max-w-md",
           // Abaixo de sm vira bottom-sheet: ancorado no rodapé, largura total.
           // É o único layout que sobrevive ao teclado móvel — um popup centrado
           // com -translate-y-1/2 fica metade atrás do teclado quando um input
@@ -73,7 +73,7 @@ function DialogContent({
       >
         {/* O padding vive aqui, não no popup: o DialogFooter usa -mx-4/-mb-4
             para sangrar até a borda e precisa que o pai padded seja este. */}
-        <div className="grid min-h-0 gap-4 overflow-y-auto overscroll-contain p-4">
+        <div className="grid min-h-0 gap-5 overflow-y-auto overscroll-contain p-5 sm:p-6">
           {children}
         </div>
         {showCloseButton && (
@@ -84,14 +84,14 @@ function DialogContent({
                 // Absoluto em relação ao popup (que é fixed), não ao wrapper
                 // rolável — assim o X continua alcançável em dialog alto.
                 variant="ghost"
-                className="absolute top-2 right-2 z-10"
+                className="absolute top-3 right-3 z-10"
                 size="icon-sm"
               />
             }
           >
             <XIcon
             />
-            <span className="sr-only">Close</span>
+            <span className="sr-only">Fechar</span>
           </DialogPrimitive.Close>
         )}
       </DialogPrimitive.Popup>
@@ -121,12 +121,12 @@ function DialogFooter({
     <div
       data-slot="dialog-footer"
       className={cn(
-        "-mx-4 -mb-4 flex flex-col-reverse gap-2 rounded-b-xl border-t bg-muted/50 p-4 sm:flex-row sm:justify-end",
+        "-mx-5 -mb-5 sm:-mx-6 sm:-mb-6 flex flex-col-reverse gap-2 rounded-b-xl border-t bg-popover px-5 py-4 sm:px-6 sm:flex-row sm:justify-end",
         // Fica colado no rodapé do dialog enquanto o miolo rola: sem isto, num
         // form longo (combo de 3 portadores) o botão de enviar só aparece depois
         // de rolar tudo — e com o teclado aberto, nem isso. Inerte quando o
         // conteúdo cabe na tela.
-        "sticky bottom-0 z-10",
+        "sticky -bottom-5 z-10 sm:-bottom-6",
         // No bottom-sheet o footer encosta na borda inferior do aparelho.
         "max-sm:rounded-b-none max-sm:bg-popover max-sm:pb-[calc(1rem+env(safe-area-inset-bottom))]",
         className
@@ -136,7 +136,7 @@ function DialogFooter({
       {children}
       {showCloseButton && (
         <DialogPrimitive.Close render={<Button variant="outline" />}>
-          Close
+          Fechar
         </DialogPrimitive.Close>
       )}
     </div>
@@ -148,7 +148,7 @@ function DialogTitle({ className, ...props }: DialogPrimitive.Title.Props) {
     <DialogPrimitive.Title
       data-slot="dialog-title"
       className={cn(
-        "text-base leading-none font-medium",
+        "pr-10 text-xl leading-tight font-bold",
         className
       )}
       {...props}
@@ -164,7 +164,7 @@ function DialogDescription({
     <DialogPrimitive.Description
       data-slot="dialog-description"
       className={cn(
-        "text-sm text-muted-foreground *:[a]:underline *:[a]:underline-offset-3 *:[a]:hover:text-foreground",
+        "text-[15px] text-muted-foreground *:[a]:underline *:[a]:underline-offset-3 *:[a]:hover:text-foreground",
         className
       )}
       {...props}

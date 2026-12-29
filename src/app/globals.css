@@ -5,95 +5,96 @@
 @custom-variant dark (&:is(.dark *));
 
 /*
- * Easy Ticket — Design Tokens
- * Direction A: "Neon Noite" (dark, DEFAULT)
- * Direction B: "Papel & Festa" (light, opt-in via .light)
+ * Easy Ticket — tokens
+ *
+ * Base clara, texto preto e verde-limão como tinta da marca. O limão só
+ * funciona como FUNDO (com texto preto por cima): em texto sobre branco ele é
+ * ilegível. Para texto colorido use `success`, `warning` ou `destructive`.
+ *
+ * O tema é escolhido pela pessoa (next-themes põe `light` ou `dark` no <html>).
+ * As mesmas classes fixam um trecho, seja qual for o tema: `dark` na portaria e
+ * nas faixas pretas, `light` em toda faixa de fundo limão ou vermelho. Aplique
+ * junto com a cor de fundo e a cor do texto.
+ *
+ * Guia completo em docs/design-system.md.
  */
 
 @theme inline {
-  /* Colors */
-  --color-background: var(--bg);
-  --color-foreground: var(--ink);
-  --color-card: var(--bg-card);
-  --color-card-foreground: var(--ink);
-  --color-popover: var(--bg-card);
-  --color-popover-foreground: var(--ink);
-  --color-primary: var(--accent);
-  --color-primary-foreground: var(--accent-ink);
-  --color-secondary: var(--bg-elevated);
-  --color-secondary-foreground: var(--ink);
-  --color-muted: var(--bg-elevated);
-  --color-muted-foreground: var(--ink-muted);
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--foreground);
+  --color-primary: var(--foreground);
+  --color-primary-foreground: var(--background);
+  --color-secondary: var(--muted);
+  --color-secondary-foreground: var(--foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
   --color-accent: var(--accent);
-  --color-accent-foreground: var(--accent-ink);
-  --color-destructive: var(--accent-2);
-  --color-border: var(--border-color);
-  --color-input: var(--bg-input);
-  --color-ring: var(--accent);
+  --color-accent-strong: var(--accent-strong);
+  --color-accent-soft: var(--accent-soft);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-soft: var(--destructive-soft);
+  --color-success: var(--success);
+  --color-success-soft: var(--success-soft);
+  --color-warning: var(--warning);
+  --color-warning-soft: var(--warning-soft);
+  --color-border: var(--border);
+  --color-border-strong: var(--border-strong);
+  --color-input: var(--border-strong);
+  --color-ring: var(--foreground);
 
-  /* Custom colors */
-  --color-ink: var(--ink);
-  --color-ink-muted: var(--ink-muted);
-  --color-ink-dim: var(--ink-dim);
-  --color-vermillion: var(--accent);
-  --color-forest: var(--success);
-  --color-ticket: var(--ticket-yellow);
-  --color-paper: var(--bg);
-  --color-elevated: var(--bg-elevated);
-  --color-accent-2: var(--accent-2);
-  --color-accent-3: var(--accent-3);
+  --font-sans: var(--font-archivo), system-ui, sans-serif;
 
-  /* Fonts — Neon Noite uses Syne as display */
-  --font-display: var(--font-syne), var(--font-inter-tight), system-ui, sans-serif;
-  --font-body: var(--font-inter-tight), -apple-system, system-ui, sans-serif;
-  --font-mono: var(--font-jetbrains-mono), ui-monospace, monospace;
-  --font-display-alt: var(--font-fraunces), "Times New Roman", serif;
-  --font-sans: var(--font-inter-tight), -apple-system, system-ui, sans-serif;
-
-  /* Radius — tight, not rounded-pill */
-  --radius-sm: 2px;
-  --radius-md: 3px;
-  --radius-lg: 4px;
-  --radius-xl: 4px;
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 8px;
+  --radius-xl: 12px;
 }
 
-/* Direction A — Neon Noite (default) */
 :root,
-.dark {
-  --bg: #0A0A0F;
-  --bg-elevated: #12121A;
-  --bg-card: #18181F;
-  --bg-input: #1E1E28;
-  --ink: #F5F5F7;
-  --ink-muted: rgba(245, 245, 247, 0.62);
-  --ink-dim: rgba(245, 245, 247, 0.38);
-  --accent: #D1FF4D;         /* acid lime */
-  --accent-ink: #0A0A0F;     /* text on accent */
-  --accent-2: #FF3D8A;       /* hot pink */
-  --accent-3: #7B61FF;       /* purple */
-  --success: #00E89C;
-  --ticket-yellow: #FFD84D;
-  --border-color: rgba(255, 255, 255, 0.08);
-  --border-strong: rgba(255, 255, 255, 0.16);
+.light {
+  --background: #ffffff;
+  --foreground: #111111;
+  --card: #ffffff;
+  --popover: #ffffff;
+  --muted: #f4f4f2;
+  --muted-foreground: #575757;
+  --accent: #d1ff4d;
+  --accent-strong: #bdf02b;
+  --accent-soft: #f3ffd2;
+  --accent-foreground: #111111;
+  --destructive: #b91c1c;
+  --destructive-soft: #fef1f1;
+  --success: #17683a;
+  --success-soft: #eaf7ee;
+  --warning: #7a4a00;
+  --warning-soft: #fff5dc;
+  --border: #e3e3e0;
+  --border-strong: #8f8f8a;
+  color-scheme: light;
 }
 
-/* Direction B — Papel & Festa (opt-in) */
-.light {
-  --bg: #F4EFE6;
-  --bg-elevated: #FBF7F0;
-  --bg-card: #FFFFFF;
-  --bg-input: #FFFFFF;
-  --ink: #1A1410;
-  --ink-muted: rgba(26, 20, 16, 0.64);
-  --ink-dim: rgba(26, 20, 16, 0.42);
-  --accent: #FF4D1C;
-  --accent-ink: #FFFFFF;
-  --accent-2: #1A1410;
-  --accent-3: #2F5D3F;
-  --success: #2F5D3F;
-  --ticket-yellow: #FFD84D;
-  --border-color: rgba(30, 24, 18, 0.12);
-  --border-strong: rgba(30, 24, 18, 0.24);
+.dark {
+  --background: #111111;
+  --foreground: #ffffff;
+  --card: #1c1c1c;
+  --popover: #1c1c1c;
+  --muted: #262626;
+  --muted-foreground: #b8b8b8;
+  --accent-soft: #2c3611;
+  --destructive: #ff9c9c;
+  --destructive-soft: #3d1717;
+  --success: #7be3a0;
+  --success-soft: #12351f;
+  --warning: #ffd37a;
+  --warning-soft: #3a2b0a;
+  --border: #363636;
+  --border-strong: #7a7a7a;
+  color-scheme: dark;
 }
 
 @layer base {
@@ -106,28 +107,16 @@
     -webkit-text-size-adjust: 100%;
   }
 
-  /* Controles nativos (date picker, autofill, scrollbar) seguem o tema escuro
-     do app. Casado com `colorScheme` do viewport export em app/layout.tsx. */
-  :root,
-  .dark {
-    color-scheme: dark;
-  }
-
-  .light {
-    color-scheme: light;
-  }
-
   body {
-    @apply bg-background text-foreground font-body;
+    @apply bg-background text-foreground font-sans antialiased;
   }
 
-  .light body {
-    background-image: radial-gradient(rgba(26, 20, 16, 0.04) 1px, transparent 1px);
-    background-size: 24px 24px;
+  button:not(:disabled),
+  [role='button']:not([aria-disabled='true']) {
+    cursor: pointer;
   }
 
-  /* Campos sem tamanho de fonte explícito ficam em 16px no celular: abaixo
-     disso o iOS dá zoom ao focar. Só vale até sm, o desktop segue igual. */
+  /* Campos ficam em 16px no celular: abaixo disso o iOS dá zoom ao focar. */
   @media (width < 40rem) {
     input:not([type='checkbox']):not([type='radio']),
     textarea,
@@ -135,20 +124,49 @@
       font-size: 16px;
     }
   }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    ::before,
+    ::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
 }
 
 @layer utilities {
-  /* Alvo de toque mínimo para os chips/botões custom que não passam pelo
-     <Button> (filtros de pedido, ativar/desativar lote, reenviar e-mail...).
-     Só amplia a área de toque no celular — acima de sm nada muda. */
-  /* Tudo dentro da media query: acima de sm a classe precisa ser INERTE. Com
-     `display: inline-flex` solto, um link no meio de um parágrafo virava caixa
-     flex e deslocava a baseline da linha inteira no desktop. */
+  /* Títulos: Archivo condensada e pesada, a voz de cartaz da marca. */
+  .font-poster {
+    font-stretch: 72%;
+    font-weight: 800;
+    letter-spacing: -0.01em;
+    text-wrap: balance;
+  }
+
+  /* Largura e respiro padrão das páginas. */
+  .page-container {
+    margin-inline: auto;
+    width: 100%;
+    max-width: 76rem;
+    padding-inline: 1rem;
+  }
+
+  @media (width >= 40rem) {
+    .page-container {
+      padding-inline: 1.5rem;
+    }
+  }
+
+  /* Alvo de toque mínimo para links e botões pequenos. Só age no celular: com
+     `display: inline-flex` solto, um link no meio de um parágrafo desloca a
+     linha inteira no desktop. */
   @media (width < 40rem) {
     .tap-target {
       display: inline-flex;
       align-items: center;
-      min-height: 2.5rem;
+      min-height: 2.75rem;
     }
   }
 }

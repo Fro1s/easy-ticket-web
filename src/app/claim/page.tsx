@@ -5,6 +5,7 @@ import { Suspense } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { isAxiosError } from 'axios';
 import { AuthShell } from '@/components/auth-shell';
+import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { Field } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
@@ -53,11 +54,11 @@ function ClaimInner() {
 
   function validate(): FieldErrors {
     const e: FieldErrors = {};
-    if (!token) e.token = 'Token ausente — verifique o link do e-mail.';
-    if (form.name.trim().length < 2) e.name = 'Nome muito curto.';
-    if (onlyDigits(form.cpf).length !== 11) e.cpf = 'CPF deve ter 11 dígitos.';
-    if (onlyDigits(form.phone).length < 10) e.phone = 'Telefone incompleto.';
-    if (form.password.length < 8) e.password = 'Mínimo 8 caracteres.';
+    if (!token) e.token = 'O link está incompleto. Abra de novo pelo e-mail que você recebeu.';
+    if (form.name.trim().length < 2) e.name = 'Digite seu nome completo.';
+    if (onlyDigits(form.cpf).length !== 11) e.cpf = 'O CPF tem 11 números.';
+    if (onlyDigits(form.phone).length < 10) e.phone = 'Digite o DDD e o número.';
+    if (form.password.length < 8) e.password = 'Use pelo menos 8 caracteres.';
     return e;
   }
 
@@ -91,50 +92,33 @@ function ClaimInner() {
           ?.message;
         const text = Array.isArray(msg) ? msg.join('; ') : String(msg ?? '');
         if (/already claimed/i.test(text)) {
-          setErrors({ form: 'Conta já ativada — faça login normalmente.' });
+          setErrors({ form: 'Esta conta já foi ativada. Entre com seu e-mail e senha.' });
           return;
         }
         if (/cpf does not match/i.test(text)) {
-          setErrors({ cpf: 'CPF não bate com o cadastrado.' });
+          setErrors({ cpf: 'Este CPF é diferente do informado na compra.' });
           return;
         }
         if (/expired|invalid|already used/i.test(text)) {
           setErrors({
-            form: 'Link inválido ou expirado. Peça outro pro produtor.',
+            form: 'Este link é inválido ou venceu. Peça outro ao produtor do evento.',
           });
           return;
         }
       }
-      setErrors({ form: 'Não foi possível ativar sua conta agora.' });
+      setErrors({ form: 'Não foi possível ativar sua conta agora. Tente de novo.' });
     }
   }
 
   return (
     <AuthShell
-      kicker="ATIVAR INGRESSO"
-      title={
-        <>
-          Você foi
-          <br />
-          <span className="text-accent">convidado</span>
-          <em className="italic">.</em>
-        </>
-      }
-      subtitle="Crie sua senha pra acessar os ingressos que compraram pra você. O link expira em 24h."
+      title="Ativar conta"
+      subtitle="Compraram um ingresso para você. Complete seus dados e crie uma senha para ver o QR Code. O link vale por 24 horas."
       footerText="Já tem conta?"
       footerLinkLabel="Entrar"
       footerLinkHref="/entrar"
     >
-      <div className="mb-8">
-        <div className="font-mono text-[11px] tracking-[2px] uppercase text-accent mb-3">
-          CLAIM
-        </div>
-        <h2 className="font-display text-[40px] font-extrabold leading-[0.95] tracking-[-1.5px]">
-          Ativar minha conta
-        </h2>
-      </div>
-
-      <form onSubmit={handleSubmit} className="flex flex-col gap-4" noValidate>
+      <form onSubmit={handleSubmit} className="flex flex-col gap-5" noValidate>
         <Field label="Nome completo" htmlFor="name" error={errors.name}>
           <Input
             id="name"
@@ -142,11 +126,12 @@ function ClaimInner() {
             placeholder="Maria Silva"
             value={form.name}
             onChange={(e) => setField('name', e.target.value)}
+            aria-invalid={Boolean(errors.name) || undefined}
             disabled={loading}
           />
         </Field>
 
-        <div className="grid grid-cols-2 gap-3">
+        <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 sm:gap-3">
           <Field label="CPF" htmlFor="cpf" error={errors.cpf}>
             <Input
               id="cpf"
@@ -154,6 +139,7 @@ function ClaimInner() {
               placeholder="000.000.000-00"
               value={form.cpf}
               onChange={(e) => setField('cpf', formatCpf(e.target.value))}
+              aria-invalid={Boolean(errors.cpf) || undefined}
               disabled={loading}
             />
           </Field>
@@ -164,6 +150,7 @@ function ClaimInner() {
               placeholder="(11) 98765-4321"
               value={form.phone}
               onChange={(e) => setField('phone', formatPhone(e.target.value))}
+              aria-invalid={Boolean(errors.phone) || undefined}
               disabled={loading}
             />
           </Field>
@@ -172,29 +159,31 @@ function ClaimInner() {
         <Field
           label="Senha"
           htmlFor="password"
-          hint="Mínimo 8 caracteres."
+          hint="Pelo menos 8 caracteres."
           error={errors.password}
         >
           <Input
             id="password"
             type="password"
             autoComplete="new-password"
-            placeholder="••••••••"
             value={form.password}
             onChange={(e) => setField('password', e.target.value)}
+            aria-invalid={Boolean(errors.password) || undefined}
             disabled={loading}
           />
         </Field>
 
-        {errors.token ? (
-          <div className="border-l-2 border-destructive bg-destructive/10 px-3 py-2 text-[13px] text-foreground">
-            {errors.token}
-          </div>
+        {!token ? (
+          <Alert variant="destructive">
+            <AlertDescription>
+              O link está incompleto. Abra de novo pelo e-mail que você recebeu.
+            </AlertDescription>
+          </Alert>
         ) : null}
         {errors.form ? (
-          <div className="border-l-2 border-destructive bg-destructive/10 px-3 py-2 text-[13px] text-foreground">
-            {errors.form}
-          </div>
+          <Alert variant="destructive">
+            <AlertDescription>{errors.form}</AlertDescription>
+          </Alert>
         ) : null}
 
         <Button
@@ -203,7 +192,6 @@ function ClaimInner() {
           size="lg"
           full
           disabled={loading || !token}
-          className="mt-2"
         >
           {loading ? 'Ativando…' : 'Ativar e ver meus ingressos'}
         </Button>

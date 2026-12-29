@@ -4,28 +4,26 @@ import { cva, type VariantProps } from 'class-variance-authority';
 import { cn } from '@/lib/utils';
 
 const buttonVariants = cva(
-  'inline-flex items-center justify-center gap-2.5 whitespace-nowrap font-body font-semibold uppercase tracking-wide transition-transform duration-75 cursor-pointer disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0',
+  'inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-lg border border-transparent font-semibold transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*=size-])]:size-[1.15em]',
   {
     variants: {
+      // `accent` é a ação principal da tela: só uma por vez. As demais usam
+      // `outline` ou `ghost`.
       variant: {
-        primary:
-          'bg-foreground text-background border-[1.5px] border-foreground rounded-[4px] hover:translate-y-[-1px] active:translate-y-0',
-        accent:
-          'bg-accent text-accent-foreground border-[1.5px] border-accent rounded-[4px] hover:translate-y-[-1px] active:translate-y-0',
-        outline:
-          'bg-transparent text-foreground border-[1.5px] border-foreground rounded-[4px] hover:bg-foreground hover:text-background',
-        ghost:
-          'bg-transparent text-foreground border-[1.5px] border-border rounded-[4px] hover:bg-elevated',
+        accent: 'border-accent-strong bg-accent text-accent-foreground hover:bg-accent-strong',
+        primary: 'bg-foreground text-background hover:bg-foreground/85',
+        outline: 'border-border-strong bg-background text-foreground hover:bg-muted',
+        ghost: 'text-foreground hover:bg-muted',
+        destructive: 'border-destructive/40 bg-background text-destructive hover:bg-destructive-soft',
+        link: 'px-0! text-foreground underline decoration-1 underline-offset-4 hover:decoration-2',
       },
-      // Escala de toque: no celular os tamanhos compactos sobem para >=40px
-      // (mínimo confortável de dedo) e voltam ao valor de hoje a partir de sm,
-      // então o desktop não muda um pixel. `md` e `lg` já passam de 40px.
+      // No celular nenhum tamanho fica abaixo de 44px.
       size: {
-        sm: 'h-10 sm:h-9 px-3.5 text-[13px]',
-        md: 'h-12 px-5.5 text-[14px]',
-        lg: 'h-[58px] px-7.5 text-[16px]',
-        icon: 'h-10 w-10 sm:h-9 sm:w-9 p-0',
-        'icon-sm': 'h-10 w-10 sm:h-7 sm:w-7 p-0',
+        sm: 'h-11 px-3.5 text-[15px] sm:h-9 sm:text-sm',
+        md: 'h-12 px-5 text-base sm:h-11 sm:text-[15px]',
+        lg: 'h-14 px-7 text-[17px]',
+        icon: 'size-11 p-0 sm:size-10',
+        'icon-sm': 'size-11 p-0 sm:size-8',
       },
       full: { true: 'w-full' },
     },

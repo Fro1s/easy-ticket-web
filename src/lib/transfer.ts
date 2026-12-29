@@ -45,11 +45,11 @@ const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
  */
 export function validateRecipient(value: string): string | null {
   const trimmed = value.trim()
-  if (!trimmed) return 'Informe o email ou CPF do destinatário'
+  if (!trimmed) return 'Informe o e-mail ou CPF do destinatário'
 
   // If it contains '@' or has non-digit characters (except CPF formatting), treat as email
   if (trimmed.includes('@') || /[a-zA-Z]/.test(trimmed)) {
-    return EMAIL_RE.test(trimmed) ? null : 'Email inválido'
+    return EMAIL_RE.test(trimmed) ? null : 'E-mail inválido'
   }
 
   // Otherwise, validate as CPF (digits and optional CPF formatting chars)

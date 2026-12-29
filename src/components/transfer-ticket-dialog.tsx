@@ -6,7 +6,9 @@ import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { Loader2 } from 'lucide-react'
 import { toast } from 'sonner'
 import { AXIOS_INSTANCE } from '@/lib/api'
+import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
+import { Field } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
 import {
   Dialog,
@@ -31,7 +33,8 @@ interface TransferTicketDialogProps {
   ticketId: string
   shortCode: string
   sectorName: string
-  children: React.ReactNode
+  /** Botão que abre a janela. */
+  children: React.ReactElement
 }
 
 type Step = 'idle' | 'confirming'
@@ -92,7 +95,7 @@ export function TransferTicketDialog({
     onSuccess: () => {
       setOpen(false)
       void queryClient.invalidateQueries({ queryKey: ['/api/v1/me/tickets'] })
-      toast.success('Ingresso transferido com sucesso!')
+      toast.success('Ingresso transferido')
       router.push('/meus-ingressos')
     },
     onError: (error) => {
@@ -142,25 +145,26 @@ export function TransferTicketDialog({
 
   return (
     <Dialog open={open} onOpenChange={handleOpenChange}>
-      <DialogTrigger render={<span />}>{children}</DialogTrigger>
+      <DialogTrigger render={children} />
 
+      {/* O `bottom` negativo do rodapé compensa o padding do dialog: com 0, ele
+          sobe e cobre a última linha do conteúdo (a mensagem de erro). */}
       <DialogContent>
         {step === 'idle' && (
           <>
             <DialogHeader>
               <DialogTitle>Transferir ingresso</DialogTitle>
               <DialogDescription>
-                {shortCode} · {sectorName}
+                {sectorName}, código {shortCode}
               </DialogDescription>
             </DialogHeader>
 
-            <div className="flex flex-col gap-1.5">
-              <label
-                htmlFor="transfer-recipient"
-                className="text-[11px] uppercase tracking-[1px] font-mono text-ink-muted"
-              >
-                Email ou CPF
-              </label>
+            <Field
+              label="E-mail ou CPF de quem vai receber"
+              htmlFor="transfer-recipient"
+              hint="A pessoa precisa ter conta no Easy Ticket."
+              error={fieldError ?? undefined}
+            >
               <Input
                 id="transfer-recipient"
                 value={recipient}
@@ -170,20 +174,13 @@ export function TransferTicketDialog({
                 autoComplete="off"
                 autoFocus={autoFocusRecipient}
               />
-              {fieldError ? (
-                <p className="text-[12px] text-destructive">{fieldError}</p>
-              ) : (
-                <p className="text-[12px] text-ink-muted">
-                  Digite o email ou CPF cadastrado no Easy Ticket
-                </p>
-              )}
-            </div>
+            </Field>
 
             <DialogFooter>
-              <DialogClose render={<Button variant="outline" size="sm" />}>
+              <DialogClose render={<Button variant="outline" />}>
                 Cancelar
               </DialogClose>
-              <Button size="sm" onClick={handleContinue}>
+              <Button variant="accent" onClick={handleContinue}>
                 Continuar
               </Button>
             </DialogFooter>
@@ -194,32 +191,30 @@ export function TransferTicketDialog({
           <>
             <DialogHeader>
               <DialogTitle>Confirmar transferência</DialogTitle>
+              <DialogDescription>
+                {sectorName}, código {shortCode}
+              </DialogDescription>
             </DialogHeader>
 
-            <div className="flex flex-col gap-3">
-              <p className="text-[14px] text-foreground">
-                Você está transferindo{' '}
-                <span className="font-mono font-semibold">{shortCode}</span> para:
+            <div className="flex flex-col gap-4">
+              <div>
+                <p className="text-[15px] text-muted-foreground">Quem vai receber</p>
+                <p className="text-lg font-bold break-all tabular-nums">{recipientDisplay}</p>
+              </div>
+              <p className="text-base">
+                O ingresso sai da sua conta e não dá para desfazer. Confira se o
+                destinatário está certo.
               </p>
-              <p className="font-mono text-[15px] font-semibold break-all">{recipientDisplay}</p>
-              <p className="text-[12px] text-ink-muted">⚠ Essa ação não pode ser desfeita.</p>
               {apiError && (
-                <p
-                  className={
-                    apiError === 'Essa pessoa não tem conta no Easy Ticket.'
-                      ? 'text-[13px] font-bold text-destructive bg-destructive/10 border border-destructive/30 rounded-[6px] px-3 py-2'
-                      : 'text-[12px] text-destructive'
-                  }
-                >
-                  {apiError}
-                </p>
+                <Alert variant="destructive">
+                  <AlertDescription>{apiError}</AlertDescription>
+                </Alert>
               )}
             </div>
 
             <DialogFooter>
               <Button
                 variant="outline"
-                size="sm"
                 onClick={() => {
                   setStep('idle')
                   setApiError(null)
@@ -229,17 +224,17 @@ export function TransferTicketDialog({
                 Voltar
               </Button>
               <Button
-                size="sm"
+                variant="accent"
                 onClick={() => mutation.mutate()}
                 disabled={mutation.isPending}
               >
                 {mutation.isPending ? (
                   <>
-                    <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                    <Loader2 className="animate-spin" aria-hidden />
                     Transferindo…
                   </>
                 ) : (
-                  'Transferir →'
+                  'Transferir ingresso'
                 )}
               </Button>
             </DialogFooter>

@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { isAxiosError } from 'axios';
 import { AuthShell } from '@/components/auth-shell';
+import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { Field } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
@@ -31,7 +32,7 @@ export default function EntrarPage() {
     setMagicError(null);
     setMagicSent(false);
     if (!email) {
-      setMagicError('Digite seu e-mail acima primeiro.');
+      setMagicError('Digite seu e-mail no campo acima e tente de novo.');
       return;
     }
     try {
@@ -83,28 +84,12 @@ export default function EntrarPage() {
 
   return (
     <AuthShell
-      kicker="BEM-VINDO DE VOLTA"
-      title={
-        <>
-          Entra<span className="text-accent">.</span>
-          <br />
-          E a festa segue<em className="italic">.</em>
-        </>
-      }
-      subtitle="Acesse sua conta pra ver ingressos, transferir pra galera e acompanhar pedidos em tempo real."
+      title="Entrar"
+      subtitle="Use o e-mail e a senha da sua conta."
       footerText="Ainda não tem conta?"
-      footerLinkLabel="Cadastre-se"
+      footerLinkLabel="Criar conta"
       footerLinkHref="/cadastro"
     >
-      <div className="mb-10">
-        <div className="font-mono text-[11px] tracking-[2px] uppercase text-accent mb-3">
-          ENTRAR
-        </div>
-        <h2 className="font-display text-[44px] font-extrabold leading-[0.95] tracking-[-1.5px]">
-          Acesse sua conta
-        </h2>
-      </div>
-
       <form onSubmit={handleSubmit} className="flex flex-col gap-5" noValidate>
         <Field label="E-mail" htmlFor="email">
           <Input
@@ -124,7 +109,6 @@ export default function EntrarPage() {
             id="password"
             type="password"
             autoComplete="current-password"
-            placeholder="••••••••"
             value={password}
             onChange={(e) => setPassword(e.target.value)}
             aria-invalid={Boolean(error) || undefined}
@@ -134,29 +118,26 @@ export default function EntrarPage() {
 
         <Link
           href="/auth/esqueci-senha"
-          // tap-target + px-1/-mx-1: aumenta a área de toque no celular sem
-          // deslocar o texto (o link fica colado no campo de senha).
-          className="tap-target px-1 -mx-1 text-[12px] text-ink-muted hover:text-accent transition-colors self-end -mt-2 underline underline-offset-2"
+          className="tap-target -mt-2 self-start text-[15px] underline underline-offset-4"
         >
           Esqueci minha senha
         </Link>
 
         {error ? (
-          <div className="border-l-2 border-destructive bg-destructive/10 px-3 py-2 text-[13px] text-foreground">
-            {error}
-          </div>
+          <Alert variant="destructive">
+            <AlertDescription>{error}</AlertDescription>
+          </Alert>
         ) : null}
 
         <Button type="submit" variant="accent" size="lg" full disabled={loading}>
-          {loading ? 'Entrando…' : 'Entrar na conta'}
+          {loading ? 'Entrando…' : 'Entrar'}
         </Button>
 
-        <div className="flex items-center gap-3 my-1">
-          <div className="flex-1 h-px bg-border" />
-          <span className="font-mono text-[10px] tracking-[1.5px] uppercase text-ink-dim">
-            OU
-          </span>
-          <div className="flex-1 h-px bg-border" />
+        <div className="mt-3 border-t border-border pt-6">
+          <h2 className="text-xl font-bold">Entrar sem senha</h2>
+          <p className="mt-1 text-[15px] text-muted-foreground">
+            Enviamos um link de acesso para o e-mail digitado acima.
+          </p>
         </div>
 
         <Button
@@ -170,22 +151,21 @@ export default function EntrarPage() {
           {magic.isPending
             ? 'Enviando…'
             : magicSent
-              ? 'Link enviado — confira seu e-mail'
-              : 'Entrar com link mágico'}
+              ? 'Link enviado'
+              : 'Receber link por e-mail'}
         </Button>
         {magicSent ? (
-          <p className="text-[11px] text-accent text-center -mt-2">
-            Se houver conta com esse e-mail, o link chega em instantes (válido por 15 min).
-          </p>
+          <Alert variant="success">
+            <AlertDescription>
+              Se houver uma conta com esse e-mail, o link chega em instantes. Ele vale por 15
+              minutos.
+            </AlertDescription>
+          </Alert>
         ) : magicError ? (
-          <p className="text-[11px] text-destructive text-center -mt-2">
-            {magicError}
-          </p>
-        ) : (
-          <p className="text-[11px] text-ink-dim text-center -mt-2">
-            Sem senha? Mandamos um link pro seu e-mail.
-          </p>
-        )}
+          <Alert variant="destructive">
+            <AlertDescription>{magicError}</AlertDescription>
+          </Alert>
+        ) : null}
       </form>
     </AuthShell>
   );
