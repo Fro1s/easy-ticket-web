@@ -106,7 +106,11 @@ function ProducerDashboardView() {
                   value: dash.totalTicketsSold.toLocaleString('pt-BR'),
                 },
                 { label: 'Total vendido', value: formatBRLFromCents(dash.totalGrossRevenueCents) },
-                { label: 'Taxa', value: formatBRLFromCents(dash.totalPlatformFeeCents) },
+                {
+                  label: 'Taxa',
+                  value: formatBRLFromCents(dash.totalPlatformFeeCents),
+                  hint: 'Paga por quem compra',
+                },
                 { label: 'Você recebe', value: formatBRLFromCents(dash.totalNetCents) },
               ]}
             />

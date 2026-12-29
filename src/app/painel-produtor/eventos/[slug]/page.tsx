@@ -294,12 +294,12 @@ export default function EventoDetailPage() {
                         {
                           label: 'Taxa',
                           value: formatBRLFromCents(detail.kpis.platformFeeCents),
-                          hint: `${(detail.platformFeeRate * 100).toLocaleString('pt-BR', { maximumFractionDigits: 2 })}% do total vendido`,
+                          hint: `${(detail.platformFeeRate * 100).toLocaleString('pt-BR', { maximumFractionDigits: 2 })}% pagos por quem compra`,
                         },
                         {
                           label: 'Você recebe',
                           value: formatBRLFromCents(detail.kpis.netCents),
-                          hint: 'Total vendido menos a taxa',
+                          hint: 'O preço cheio dos ingressos',
                         },
                       ]}
                     />

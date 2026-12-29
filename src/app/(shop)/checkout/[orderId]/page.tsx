@@ -114,8 +114,8 @@ function CheckoutContent() {
     }
   }, [order, orderId, router]);
 
-  // O prazo é sempre o da reserva. A cobrança vale mais tempo que ela (30 min
-  // contra 10), mas a API cancela o pedido em `reservedUntil` mesmo com o
+  // O prazo é sempre o da reserva: 10 minutos, ou 24 horas depois de gerar um
+  // Pix que o organizador confirma. A cobrança pode valer mais, mas a API cancela o pedido em `reservedUntil` mesmo com o
   // pagamento iniciado: contar pelo prazo do Pix convidaria a pagar tarde demais.
   const deadline = order ? new Date(order.reservedUntil).getTime() : null;
   const [now, setNow] = React.useState(() => Date.now());
@@ -177,7 +177,7 @@ function CheckoutContent() {
           description={
             <>
               {expired
-                ? 'Os ingressos ficam reservados por 10 minutos e o pagamento não foi confirmado nesse tempo. '
+                ? 'O pagamento não foi confirmado dentro do prazo da reserva. '
                 : ''}
               Para comprar, volte ao evento e escolha os ingressos de novo.
               <span className="mt-3 block">
@@ -282,7 +282,11 @@ function CheckoutContent() {
 
   return (
     <>
-      <ReservationBar secondsLeft={secondsLeft} totalCents={finalTotal} />
+      <ReservationBar
+        secondsLeft={secondsLeft}
+        reservedUntil={order.reservedUntil}
+        totalCents={finalTotal}
+      />
 
       <main className="page-container pt-6 pb-14 sm:pt-10 sm:pb-20">
         <PageHeader
@@ -498,9 +502,11 @@ function CheckoutContent() {
                     <h2 className="text-xl font-bold">Depois de pagar</h2>
                     <p className="mt-2 max-w-[60ch] text-base">
                       {isManualPix
-                        ? 'O organizador do evento confere o recebimento e confirma a compra. '
+                        ? 'O organizador do evento confere o recebimento e confirma a compra em até 24 horas. '
                         : ''}
-                      Deixe esta página aberta: ela muda sozinha quando o pagamento for confirmado.
+                      {isManualPix
+                        ? 'Você pode fechar esta página. '
+                        : 'Deixe esta página aberta: ela muda sozinha quando o pagamento for confirmado. '}
                       Os ingressos ficam em Meus ingressos e também vão por e-mail.
                     </p>
                   </section>
@@ -519,9 +525,11 @@ function CheckoutContent() {
 /** Prazo da reserva e total, sempre à vista enquanto a pessoa rola a página. */
 function ReservationBar({
   secondsLeft,
+  reservedUntil,
   totalCents,
 }: {
   secondsLeft: number;
+  reservedUntil: string;
   totalCents: number;
 }) {
   const timeUp = secondsLeft <= 0;
@@ -542,6 +550,10 @@ function ReservationBar({
           <Clock aria-hidden className="size-4.5 shrink-0" />
           {timeUp ? (
             'Reserva encerrada'
+          ) : secondsLeft > 3600 ? (
+            <span>
+              Reservado até <strong>{formatDeadline(reservedUntil)}</strong>
+            </span>
           ) : (
             <span>
               Reserva acaba em <strong className="tabular-nums">{`${mm}:${ss}`}</strong>
@@ -554,6 +566,13 @@ function ReservationBar({
       </div>
     </div>
   );
+}
+
+function formatDeadline(iso: string) {
+  const d = new Date(iso);
+  const day = d.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' });
+  const time = d.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+  return `${day}, às ${time}`;
 }
 
 function ErrorAlert({ message }: { message: string }) {
